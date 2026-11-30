@@ -15,7 +15,7 @@
 	<description>API behind MaylethOS XP, Mayleth's interactive portfolio</description>
 	<properties>
 		<java.version>21</java.version>
-		<spring-modulith.version>2.2.0-M1</spring-modulith.version>
+		<spring-modulith.version>2.2.0</spring-modulith.version>
 		<openapi-generator.version>7.16.0</openapi-generator.version>
 	</properties>
 	<dependencies>
