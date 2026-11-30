@@ -1,0 +1,13 @@
+services:
+  postgres:
+    image: 'postgres:17-alpine'
+    environment:
+      - 'POSTGRES_DB=maylethos'
+      - 'POSTGRES_USER=maylethos'
+      - 'POSTGRES_PASSWORD=secret'
+    ports:
+      - '5432'
+  redis:
+    image: 'redis:7.4-alpine'
+    ports:
+      - '6379'
