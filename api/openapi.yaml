@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: MaylethOS API
-  version: 0.1.0
+  version: 0.2.0
   description: API behind MaylethOS XP, Mayleth's interactive portfolio.
 servers:
   - url: http://localhost:8080
@@ -181,6 +181,9 @@ components:
           type: string
           format: email
           maxLength: 254
+        subject:
+          type: string
+          maxLength: 150
         message:
           type: string
           minLength: 10
