@@ -1,3 +1,22 @@
 spring:
   application:
     name: maylethos-api
+
+maylethos:
+  profile:
+    name: Mayleth Carrascal Molina
+    role:
+      es: Desarrolladora backend Java
+      en: Java backend developer
+    stack:
+      - Java 21
+      - Spring Boot
+      - Spring Security
+      - Spring Data JPA
+      - PostgreSQL
+      - Flyway
+      - OpenAPI
+      - JUnit 5
+      - Mockito
+      - Docker
+      - GitHub Actions
