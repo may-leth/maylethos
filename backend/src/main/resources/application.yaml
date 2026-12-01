@@ -5,6 +5,8 @@ spring:
     locations: classpath:db/migration,classpath:db/content
   jackson:
     default-property-inclusion: non_null
+    deserialization:
+      fail-on-unknown-properties: true
   jpa:
     open-in-view: false
     hibernate:
