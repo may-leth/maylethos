@@ -1,21 +1,23 @@
 openapi: 3.1.0
 info:
   title: MaylethOS API
-  version: 0.2.0
+  version: 0.3.0
   description: API behind MaylethOS XP, Mayleth's interactive portfolio.
 servers:
   - url: http://localhost:8080
     description: Local development
 tags:
-  - name: content
-    description: Profile and projects
+  - name: profile
+    description: Mayleth's profile
+  - name: projects
+    description: Portfolio projects
   - name: contact
     description: Contact form
 paths:
   /api/me:
     get:
       operationId: getProfile
-      tags: [content]
+      tags: [profile]
       parameters:
         - $ref: '#/components/parameters/AcceptLanguage'
       responses:
@@ -28,7 +30,7 @@ paths:
   /api/projects:
     get:
       operationId: listProjects
-      tags: [content]
+      tags: [projects]
       parameters:
         - $ref: '#/components/parameters/AcceptLanguage'
       responses:
@@ -43,7 +45,7 @@ paths:
   /api/projects/{slug}:
     get:
       operationId: getProject
-      tags: [content]
+      tags: [projects]
       parameters:
         - $ref: '#/components/parameters/AcceptLanguage'
         - name: slug
