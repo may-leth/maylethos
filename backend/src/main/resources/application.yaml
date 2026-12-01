@@ -1,10 +1,15 @@
 spring:
   application:
     name: maylethos-api
+  jackson:
+    default-property-inclusion: non_null
   jpa:
     open-in-view: false
     hibernate:
       ddl-auto: validate
+  mvc:
+    problemdetails:
+      enabled: true
 
 maylethos:
   profile:
