@@ -15,7 +15,8 @@ class LanguageTest {
             "'en-US,en;q=0.9,es;q=0.8', EN",
             "'fr-FR,en;q=0.5', EN",
             "fr, ES",
-            "not-a-valid-language-header, ES"
+            "'es;q=oops', ES",
+            "'en;q=2', ES"
     })
     void fromHeader_anyAcceptLanguageHeader_resolvesSupportedLanguage(String header, Language expected) {
         assertThat(Language.fromHeader(header)).isEqualTo(expected);
