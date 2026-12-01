@@ -67,7 +67,6 @@ class Project {
     protected Project() {
     }
 
-
     String getSlug() {
         return slug;
     }
