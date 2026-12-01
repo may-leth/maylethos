@@ -1,6 +1,10 @@
 spring:
   application:
     name: maylethos-api
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
 
 maylethos:
   profile:
