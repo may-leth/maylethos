@@ -64,6 +64,11 @@ class Project {
     @Column(name = "url")
     private List<String> screenshots = new ArrayList<>();
 
+    @ElementCollection
+    @CollectionTable(name = "project_videos", joinColumns = @JoinColumn(name = "project_id"))
+    @OrderColumn(name = "sort_order")
+    private List<Video> videos = new ArrayList<>();
+
     protected Project() {
     }
 
@@ -109,5 +114,9 @@ class Project {
 
     List<String> getScreenshots() {
         return screenshots;
+    }
+
+    List<Video> getVideos() {
+        return videos;
     }
 }
