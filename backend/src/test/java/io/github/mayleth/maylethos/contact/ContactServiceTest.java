@@ -10,8 +10,12 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import java.time.Duration;
+
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -19,11 +23,16 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class ContactServiceTest {
 
+    private static final String CLIENT_IP = "203.0.113.7";
+
     @Mock
     private ContactMessageRepository repository;
 
     @Mock
     private ApplicationEventPublisher events;
+
+    @Mock
+    private ContactRateLimiter rateLimiter;
 
     @InjectMocks
     private ContactService contactService;
@@ -32,9 +41,9 @@ class ContactServiceTest {
     void submit_honeypotFilled_discardsMessageSilently() {
         ContactRequest request = validRequest().website("https://spam.example");
 
-        contactService.submit(request);
+        contactService.submit(request, CLIENT_IP);
 
-        verifyNoInteractions(repository, events);
+        verifyNoInteractions(repository, events, rateLimiter);
     }
 
     @Test
@@ -45,8 +54,9 @@ class ContactServiceTest {
             return message;
         });
 
-        contactService.submit(validRequest());
+        contactService.submit(validRequest(), CLIENT_IP);
 
+        verify(rateLimiter).acquire(CLIENT_IP);
         ArgumentCaptor<ContactMessage> saved = ArgumentCaptor.forClass(ContactMessage.class);
         verify(repository).save(saved.capture());
         assertThat(saved.getValue())
@@ -54,6 +64,16 @@ class ContactServiceTest {
             .ignoringFields("id")
             .isEqualTo(new ContactMessage("Ana", "ana@example.com", "Hola", "Me encanta tu portfolio"));
         verify(events).publishEvent(new ContactMessageReceived(42L));
+    }
+
+    @Test
+    void submit_rateLimitExceeded_neitherSavesNorPublishes() {
+        doThrow(new ContactRateLimitExceededException(Duration.ofMinutes(30))).when(rateLimiter).acquire(CLIENT_IP);
+
+        assertThatThrownBy(() -> contactService.submit(validRequest(), CLIENT_IP))
+            .isInstanceOf(ContactRateLimitExceededException.class);
+
+        verifyNoInteractions(repository, events);
     }
 
     private static ContactRequest validRequest() {

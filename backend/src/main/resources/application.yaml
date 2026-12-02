@@ -33,3 +33,9 @@ maylethos:
       - Mockito
       - Docker
       - GitHub Actions
+  contact:
+    max-messages-per-window: 3
+    rate-limit-window: 1h
+
+server:
+  forward-headers-strategy: native
