@@ -15,5 +15,6 @@ record ContactProperties(
     @Positive int maxMessagesPerWindow,
     @NotNull Duration rateLimitWindow,
     @NotBlank @Email String notificationRecipient,
-    @NotBlank @Email String notificationSender) {
+    @NotBlank @Email String notificationSender,
+    @NotNull Duration retention) {
 }

@@ -49,6 +49,7 @@ maylethos:
     rate-limit-window: 1h
     notification-recipient: ${CONTACT_NOTIFICATION_RECIPIENT:inbox@maylethos.local}
     notification-sender: ${CONTACT_NOTIFICATION_SENDER:noreply@maylethos.local}
+    retention: 30d
 
 management:
   health:

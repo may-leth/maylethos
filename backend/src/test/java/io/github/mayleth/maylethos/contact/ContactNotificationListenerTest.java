@@ -21,7 +21,7 @@ import static org.mockito.Mockito.when;
 class ContactNotificationListenerTest {
 
     private static final ContactProperties PROPERTIES = new ContactProperties(
-        3, Duration.ofHours(1), "inbox@example.com", "noreply@example.com");
+        3, Duration.ofHours(1), "inbox@example.com", "noreply@example.com", Duration.ofDays(30));
 
     @Mock
     private ContactMessageRepository repository;
