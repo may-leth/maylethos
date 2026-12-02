@@ -17,7 +17,7 @@ class ContactMessage {
 
     private String email;
 
-    private  String subject;
+    private String subject;
 
     private String message;
 
@@ -35,5 +35,21 @@ class ContactMessage {
 
     Long getId() {
         return id;
+    }
+
+    String getName() {
+        return name;
+    }
+
+    String getEmail() {
+        return email;
+    }
+
+    String getSubject() {
+        return subject;
+    }
+
+    String getMessage() {
+        return message;
     }
 }

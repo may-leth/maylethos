@@ -1,5 +1,7 @@
 package io.github.mayleth.maylethos.contact;
 
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -11,5 +13,7 @@ import java.time.Duration;
 @ConfigurationProperties("maylethos.contact")
 record ContactProperties(
     @Positive int maxMessagesPerWindow,
-    @NotNull Duration rateLimitWindow) {
+    @NotNull Duration rateLimitWindow,
+    @NotBlank @Email String notificationRecipient,
+    @NotBlank @Email String notificationSender) {
 }
