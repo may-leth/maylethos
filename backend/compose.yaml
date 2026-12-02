@@ -11,3 +11,8 @@ services:
     image: 'redis:7.4-alpine'
     ports:
       - '6379'
+  mailpit:
+    image: 'axllent/mailpit:v1.34'
+    ports:
+      - '1025:1025'
+      - '8025:8025'
