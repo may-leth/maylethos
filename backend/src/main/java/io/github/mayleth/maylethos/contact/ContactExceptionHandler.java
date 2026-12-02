@@ -13,7 +13,7 @@ class ContactExceptionHandler {
     ResponseEntity<ProblemDetail> handleRateLimitExceeded(ContactRateLimitExceededException exception) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.TOO_MANY_REQUESTS,
             "Too many messages from this client. Try again later.");
-        problem.setTitle("Too mane request");
+        problem.setTitle("Too many request");
         return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
             .header(HttpHeaders.RETRY_AFTER, String.valueOf(exception.getRetryAfter().toSeconds()))
             .body(problem);

@@ -1,7 +1,7 @@
 package io.github.mayleth.maylethos.contact;
 
 import io.github.mayleth.api.model.ContactRequest;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
@@ -12,7 +12,7 @@ class ContactService {
     private final ApplicationEventPublisher events;
     private final ContactRateLimiter rateLimiter;
 
-    public ContactService(ContactMessageRepository repository, ApplicationEventPublisher events, ContactRateLimiter rateLimiter) {
+    ContactService(ContactMessageRepository repository, ApplicationEventPublisher events, ContactRateLimiter rateLimiter) {
         this.repository = repository;
         this.events = events;
         this.rateLimiter = rateLimiter;
