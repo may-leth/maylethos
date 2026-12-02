@@ -18,3 +18,9 @@ VALUES ((SELECT id FROM projects WHERE slug = 'first-project'), 0, 'Decisión un
 
 INSERT INTO project_screenshots (project_id, sort_order, url)
 VALUES ((SELECT id FROM projects WHERE slug = 'first-project'), 0, 'https://first.example.com/screenshot.png');
+
+INSERT INTO project_videos (project_id, sort_order, kind, language, title, youtube_id, transcript)
+VALUES ((SELECT id FROM projects WHERE slug = 'first-project'), 0, 'walkthrough', 'es', 'Mis decisiones',
+        'abcdefghijk', 'Transcripción del vídeo'),
+       ((SELECT id FROM projects WHERE slug = 'first-project'), 1, 'walkthrough', 'en', 'My decisions',
+        'ABCDEFGHIJK', NULL);

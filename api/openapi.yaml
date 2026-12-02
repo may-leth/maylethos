@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: MaylethOS API
-  version: 0.3.0
+  version: 0.4.0
   description: API behind MaylethOS XP, Mayleth's interactive portfolio.
 servers:
   - url: http://localhost:8080
@@ -149,7 +149,7 @@ components:
       allOf:
         - $ref: '#/components/schemas/ProjectSummary'
         - type: object
-          required: [problem, decisions, outcome, repositoryUrl]
+          required: [problem, decisions, outcome, repositoryUrl, videos]
           properties:
             problem:
               type: string
@@ -170,6 +170,32 @@ components:
               items:
                 type: string
                 format: uri
+            videos:
+              type: array
+              items:
+                $ref: '#/components/schemas/ProjectVideo'
+    ProjectVideo:
+      type: object
+      required: [kind, language, title, youtubeId]
+      properties:
+        kind:
+          type: string
+          enum: [demo, walkthrough]
+          description: >-
+            demo is the team presentation of the project; walkthrough is
+            Mayleth explaining her own technical decisions.
+        language:
+          type: string
+          enum: [es, en]
+          description: Language spoken in the video
+        title:
+          type: string
+        youtubeId:
+          type: string
+          pattern: '^[A-Za-z0-9_-]{11}$'
+          description: Id of the unlisted YouTube video
+        transcript:
+          type: string
     ContactRequest:
       type: object
       required: [name, email, message]

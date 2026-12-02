@@ -49,24 +49,53 @@ class ProjectsApiIntegrationTest {
 
     @Test
     void getProject_existingSlugInEnglish_returnsEnglishDetail() {
-        assertThat(mockMvc.get().uri("/api/projects/first-project").header(HttpHeaders.ACCEPT_LANGUAGE, "en"))
+        var response = assertThat(mockMvc.get().uri("/api/projects/first-project")
+            .header(HttpHeaders.ACCEPT_LANGUAGE, "en"))
+            .hasStatusOk()
+            .bodyJson();
+
+        response.isLenientlyEqualTo("""
+                {
+                  "slug": "first-project",
+                  "title": "First project",
+                  "summary": "Summary one",
+                  "stack": ["Java", "Spring Boot"],
+                  "thumbnailUrl": "https://first.example.com/thumbnail.png",
+                  "problem": "Problem one",
+                  "decisions": ["Decision one", "Decision two"],
+                  "outcome": "Outcome one",
+                  "repositoryUrl": "https://github.com/example/first",
+                  "demoUrl": "https://first.example.com",
+                  "screenshots": ["https://first.example.com/screenshot.png"],
+                  "videos": [
+                    {
+                      "kind": "walkthrough",
+                      "language": "es",
+                      "title": "Mis decisiones",
+                      "youtubeId": "abcdefghijk",
+                      "transcript": "Transcripción del vídeo"
+                    },
+                    {
+                      "kind": "walkthrough",
+                      "language": "en",
+                      "title": "My decisions",
+                      "youtubeId": "ABCDEFGHIJK"
+                    }
+                  ]
+                }
+                """);
+        response.extractingPath("$.videos[*].language").isEqualTo(List.of("es", "en"));
+        response.doesNotHavePath("$.videos[1].transcript");
+    }
+
+    @Test
+    void getProject_projectWithoutVideos_returnsEmptyVideoList() {
+        assertThat(mockMvc.get().uri("/api/projects/second-project"))
             .hasStatusOk()
             .bodyJson()
-            .isLenientlyEqualTo("""
-                        {
-                          "slug": "first-project",
-                          "title": "First project",
-                          "summary": "Summary one",
-                          "stack": ["Java", "Spring Boot"],
-                          "thumbnailUrl": "https://first.example.com/thumbnail.png",
-                          "problem": "Problem one",
-                          "decisions": ["Decision one", "Decision two"],
-                          "outcome": "Outcome one",
-                          "repositoryUrl": "https://github.com/example/first",
-                          "demoUrl": "https://first.example.com",
-                          "screenshots": ["https://first.example.com/screenshot.png"]
-                        }
-                        """);
+            .extractingPath("$.videos")
+            .asArray()
+            .isEmpty();
     }
 
     @Test
