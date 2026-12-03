@@ -1,0 +1,61 @@
+spring:
+  application:
+    name: maylethos-api
+  flyway:
+    locations: classpath:db/migration,classpath:db/content
+  jackson:
+    default-property-inclusion: non_null
+    deserialization:
+      fail-on-unknown-properties: true
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.starttls.enable: ${MAIL_STARTTLS:false}
+  modulith:
+    events:
+      completion-mode: delete
+      republish-outstanding-events-on-restart: true
+  mvc:
+    problemdetails:
+      enabled: true
+
+maylethos:
+  profile:
+    name: Mayleth Carrascal Molina
+    role:
+      es: Desarrolladora backend Java
+      en: Java backend developer
+    stack:
+      - Java 21
+      - Spring Boot
+      - Spring Security
+      - Spring Data JPA
+      - PostgreSQL
+      - Flyway
+      - OpenAPI
+      - JUnit 5
+      - Mockito
+      - Docker
+      - GitHub Actions
+  contact:
+    max-messages-per-window: 3
+    rate-limit-window: 1h
+    notification-recipient: ${CONTACT_NOTIFICATION_RECIPIENT:inbox@maylethos.local}
+    notification-sender: ${CONTACT_NOTIFICATION_SENDER:noreply@maylethos.local}
+    retention: 30d
+
+management:
+  health:
+    mail:
+      enabled: false
+
+server:
+  forward-headers-strategy: native
+  port: ${PORT:8080}
