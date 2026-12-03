@@ -226,6 +226,8 @@
 								<useJackson3>true</useJackson3>
 								<useBeanValidation>true</useBeanValidation>
 								<openApiNullable>false</openApiNullable>
+								<generateJsonIncludeAnnotations>false</generateJsonIncludeAnnotations>
+								<generateJsonSetterNullsAnnotations>false</generateJsonSetterNullsAnnotations>
 								<documentationProvider>none</documentationProvider>
 								<annotationLibrary>none</annotationLibrary>
 							</configOptions>
