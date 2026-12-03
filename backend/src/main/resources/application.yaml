@@ -58,3 +58,4 @@ management:
 
 server:
   forward-headers-strategy: native
+  port: ${PORT:8080}
