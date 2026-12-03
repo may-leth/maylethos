@@ -1,0 +1,250 @@
+# MaylethOS XP
+
+> Un escritorio al estilo de Windows XP en el que cada ventana funciona con una API real en Spring Boot.
+
+[![Backend CI](https://img.shields.io/github/actions/workflow/status/may-leth/maylethos/backend-ci.yml?branch=dev&label=CI&logo=githubactions&logoColor=white&style=flat-square)](https://github.com/may-leth/maylethos/actions/workflows/backend-ci.yml?query=branch%3Adev)
+[![Estado de la API](https://img.shields.io/website?url=https%3A%2F%2Fmaylethos-api.onrender.com%2Factuator%2Fhealth%2Fliveness&label=API&up_message=online&down_message=dormida&logo=render&logoColor=white&style=flat-square)](https://maylethos-api.onrender.com/api/me)
+[![Último commit](https://img.shields.io/github/last-commit/may-leth/maylethos/dev?label=%C3%BAltimo%20commit&style=flat-square)](https://github.com/may-leth/maylethos/commits/dev)
+[![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-FE5196?style=flat-square&logo=conventionalcommits&logoColor=white)](https://www.conventionalcommits.org)
+
+![Java](https://img.shields.io/badge/Java_21-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot_4-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL_17-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
+![Redis](https://img.shields.io/badge/Redis-DC382D?style=for-the-badge&logo=redis&logoColor=white)
+![OpenAPI](https://img.shields.io/badge/OpenAPI_3.1-6BA539?style=for-the-badge&logo=openapiinitiative&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
+![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
+
+🇬🇧 [Read in English](README.md)
+
+## Índice
+
+1. [Pruébala](#pruébala)
+2. [Sobre el proyecto](#sobre-el-proyecto)
+3. [Arquitectura](#arquitectura)
+4. [Stack tecnológico](#stack-tecnológico)
+5. [API](#api)
+6. [Cómo ejecutarlo](#cómo-ejecutarlo)
+7. [Configuración](#configuración)
+8. [Estrategia de tests](#estrategia-de-tests)
+9. [Decisiones técnicas](#decisiones-técnicas)
+10. [Cómo trabajo](#cómo-trabajo)
+11. [Hoja de ruta](#hoja-de-ruta)
+12. [Autora](#autora)
+
+## Pruébala
+
+La API está en producción:
+
+| Endpoint | Qué devuelve |
+|---|---|
+| [`/api/me`](https://maylethos-api.onrender.com/api/me) | Mi perfil |
+| [`/api/projects`](https://maylethos-api.onrender.com/api/projects) | Los proyectos de mi portfolio |
+| [`/api/projects/document-heartbeat`](https://maylethos-api.onrender.com/api/projects/document-heartbeat) | Un proyecto en detalle |
+
+> **Puede estar dormida.** La API corre en una instancia gratuita que se duerme tras 15 minutos sin tráfico. La primera petición la despierta y tarda alrededor de un minuto; las siguientes son inmediatas.
+
+Las respuestas salen en español por defecto. Para pedirlas en inglés, usa la cabecera `Accept-Language`:
+
+```bash
+curl -H "Accept-Language: en" https://maylethos-api.onrender.com/api/me
+```
+
+Toda la API está descrita en el contrato OpenAPI: [`api/openapi.yaml`](api/openapi.yaml).
+
+## Sobre el proyecto
+
+La mayoría de los portfolios son una página estática que se olvida en cinco minutos. MaylethOS XP es un escritorio retro inspirado en Windows XP y Messenger: los proyectos se abren en ventanas, un reproductor muestra mis vídeos y un cliente de correo me envía un mensaje.
+
+Elegí Windows XP por dos motivos. Me inspiraron otros portfolios con estética de Windows 98, pero sobre todo fue con XP, de pequeña, cuando descubrí que me encantaban los ordenadores. Este escritorio es un homenaje a ese momento.
+
+Detrás del escritorio hay un backend real, construido como lo construiría en un trabajo: contract-first, modular, probado contra bases de datos reales, desplegado con entrega continua y diseñado pensando en la privacidad.
+
+Este repositorio es un monorepo:
+
+| Carpeta | Contenido |
+|---|---|
+| [`api/`](api) | Contrato OpenAPI, la única fuente de verdad de la API |
+| [`backend/`](backend) | API en Spring Boot |
+| `frontend/` | Escritorio en React (en desarrollo) |
+
+## Arquitectura
+
+El backend es un **monolito modular** construido con Spring Modulith. Cada módulo es dueño de sus datos y no expone nada interno; un test verifica esos límites en cada pull request.
+
+```mermaid
+flowchart LR
+    Client["Cliente"]
+
+    subgraph API["API Spring Boot"]
+        Profile["profile"]
+        Projects["projects"]
+        Contact["contact"]
+        Listener["listener de email"]
+        Shared["shared"]
+    end
+
+    Config[("configuración")]
+    PG[("PostgreSQL")]
+    Redis[("Redis")]
+    SMTP["SMTP (Resend)"]
+
+    Client -- "GET /api/me" --> Profile
+    Client -- "GET /api/projects" --> Projects
+    Client -- "POST /api/contact" --> Contact
+    Profile --> Config
+    Projects --> PG
+    Contact -- "límite de envíos" --> Redis
+    Contact -- "mensaje + evento" --> PG
+    Contact -. "tras el commit" .-> Listener
+    Listener --> SMTP
+    Profile & Projects & Contact --> Shared
+```
+
+| Módulo | Responsabilidad |
+|---|---|
+| `profile` | Perfil a partir de configuración validada |
+| `projects` | Proyectos, decisiones y vídeos desde PostgreSQL |
+| `contact` | Formulario de contacto: antispam, límite de envíos, guardado, email y borrado |
+| `shared` | Resolución del idioma y textos bilingües |
+
+En producción, todos los servicios están en Frankfurt para que los datos personales se queden en la UE:
+
+```mermaid
+flowchart LR
+    GitHub["GitHub (main)"] -- "cuando pasa la CI" --> Render["Render<br/>imagen Docker"]
+    Render --> Neon[("Neon<br/>PostgreSQL")]
+    Render --> Upstash[("Upstash<br/>Redis")]
+    Render --> Resend["Resend<br/>email"]
+```
+
+## Stack tecnológico
+
+| Área | Tecnología |
+|---|---|
+| Lenguaje | Java 21 (records, switch expressions, text blocks) |
+| Framework | Spring Boot 4 (Web MVC, Data JPA, Data Redis, Mail, Validation, Actuator) |
+| Arquitectura | Spring Modulith (módulos, registro de publicación de eventos) |
+| API | OpenAPI 3.1, contract-first con OpenAPI Generator |
+| Datos | PostgreSQL 17, Flyway, Hibernate 7, Redis |
+| Tests | JUnit 5, Mockito, AssertJ, MockMvcTester, Testcontainers, JaCoCo |
+| Contenedores | Docker (multi-stage, sin root, Class Data Sharing), Docker Compose, Mailpit |
+| CI/CD | GitHub Actions, Render (despliega desde `main` cuando pasa la CI) |
+| Seguridad | Dependabot, CodeQL, secret scanning con push protection |
+
+## API
+
+| Método | Endpoint | Descripción | Respuestas |
+|---|---|---|---|
+| `GET` | `/api/me` | Perfil | `200` |
+| `GET` | `/api/projects` | Proyectos, en el orden que he elegido | `200` |
+| `GET` | `/api/projects/{slug}` | Detalle del proyecto, decisiones y vídeos | `200` · `404` |
+| `POST` | `/api/contact` | Me envía un mensaje | `202` · `400` · `429` con `Retry-After` |
+
+Todos los errores usan `application/problem+json` ([RFC 9457](https://www.rfc-editor.org/rfc/rfc9457)):
+
+```json
+{
+  "title": "Project not found",
+  "status": 404,
+  "detail": "Project 'unknown-project' not found"
+}
+```
+
+## Cómo ejecutarlo
+
+**Requisitos:** Java 21 y Docker.
+
+```bash
+cd backend
+./mvnw spring-boot:run
+```
+
+Spring Boot levanta PostgreSQL, Redis y [Mailpit](https://mailpit.axllent.org) con Docker Compose. La API queda en `http://localhost:8080`, y todos los emails que envía el formulario de contacto aparecen en Mailpit, en `http://localhost:8025`. No se envía nada de verdad.
+
+Para lanzar los tests (con Docker arrancado):
+
+```bash
+./mvnw clean verify
+```
+
+Para construir la imagen de producción, desde la raíz del repositorio:
+
+```bash
+docker build -f backend/Dockerfile -t maylethos-api .
+```
+
+## Configuración
+
+Todo se configura con variables de entorno, así que en el repositorio no hay ninguna credencial. En local, los valores por defecto funcionan con Docker Compose.
+
+| Variable | Descripción |
+|---|---|
+| `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD` | Conexión a PostgreSQL |
+| `SPRING_DATA_REDIS_URL` | URL de Redis (`rediss://` para TLS) |
+| `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_STARTTLS` | Servidor SMTP |
+| `CONTACT_NOTIFICATION_RECIPIENT`, `CONTACT_NOTIFICATION_SENDER` | Quién recibe los emails de contacto, y desde qué dirección |
+| `PORT` | Puerto HTTP (8080 por defecto) |
+
+Los límites del formulario de contacto (3 mensajes por hora por cliente) y el plazo de borrado (30 días) están en [`application.yaml`](backend/src/main/resources/application.yaml).
+
+## Estrategia de tests
+
+* **Tests unitarios** (JUnit 5, Mockito) donde hay lógica de decisión: el campo trampa, el límite de envíos y el contenido del email.
+* **Tests de integración** (Testcontainers) contra PostgreSQL y Redis reales: lo que un mock no puede demostrar, como el script atómico de Redis, las restricciones de la base de datos, el JSON de cada endpoint o el email que se envía cuando se confirma la transacción.
+* **Test de arquitectura:** Spring Modulith comprueba que ningún módulo usa piezas internas de otro.
+* **Umbral de cobertura:** JaCoCo hace fallar el build por debajo del 90 % de líneas o del 85 % de ramas, y cada pull request recibe un comentario con la cobertura.
+
+## Decisiones técnicas
+
+### API contract-first
+El contrato OpenAPI genera las interfaces de los controladores y los DTOs. El código no puede desviarse de la documentación: si cambia el contrato, el build me dice qué tengo que actualizar.
+
+### El contenido como datos
+Los proyectos viven en PostgreSQL y se cargan con una migración repetible de Flyway. Cambiar un proyecto es un commit revisado, con su propio historial, y el esquema aplica las mismas reglas que el contrato (formato del slug, id de YouTube, valores permitidos).
+
+### Bilingüe y sin errores
+`Accept-Language` elige español o inglés, también con las cabeceras reales de los navegadores, como `es-ES,es;q=0.9`. Una cabecera no soportada o mal formada nunca da error: la API responde en español.
+
+### Privacidad desde el diseño en el formulario de contacto
+* Un **campo trampa** descarta a los bots en silencio.
+* El **límite de envíos** usa un script Lua atómico en Redis, con un hash de la IP y nunca la IP en claro, y las claves caducan en una hora.
+* El **evento** que se publica al guardar un mensaje solo lleva su id, así que los datos personales no se copian a ninguna otra parte.
+* Los mensajes **se borran a los 30 días**.
+* El email es de **texto plano**, con `Reply-To` apuntando a quien escribe, y el asunto se limpia de saltos de línea para evitar la inyección de cabeceras.
+
+### Email asíncrono y fiable
+El mensaje y su evento se guardan en la misma transacción, y el email se envía después del commit. Si el envío falla, el evento se queda en el registro de publicaciones de Spring Modulith y se reintenta al reiniciar. Las llamadas SMTP tienen timeouts, así que un servidor de correo bloqueado aparece como un error y no como un hilo colgado.
+
+### Arranque rápido en una instancia pequeña
+El arranque en la instancia gratuita pasó de unos 170 s a 44 s, midiendo después de cada cambio: quité módulos que analizaban el código en cada arranque y activé **Class Data Sharing**, con un arranque de entrenamiento al construir la imagen Docker.
+
+### Health checks que no exageran
+La plataforma consulta `/actuator/health/liveness`, así que un problema puntual de Redis o de la base de datos no reinicia toda la API.
+
+## Cómo trabajo
+
+* `dev` y `main` están protegidas: todo cambio entra por pull request con la CI en verde.
+* Un pull request por tema, con [Conventional Commits](https://www.conventionalcommits.org) pequeños.
+* Hacer merge en `main` es una release: Render la despliega automáticamente cuando pasa la CI.
+* Dependabot mantiene al día las dependencias, las actions y las imágenes; CodeQL analiza cada pull request.
+* Los fallos de seguridad se notifican en privado, como explica [SECURITY.md](SECURITY.md).
+
+## Hoja de ruta
+
+- [x] API de perfil, proyectos y contacto
+- [x] Despliegue con entrega continua
+- [x] Optimización del arranque
+- [ ] Escritorio de MaylethOS XP en React
+- [ ] Vídeos de los proyectos en español e inglés, con subtítulos y transcripciones
+- [ ] Documentación interactiva de la API
+
+## Autora
+
+**Mayleth Carrascal Molina** · Desarrolladora backend Java
+
+[![GitHub](https://img.shields.io/badge/GitHub-may--leth-181717?style=flat-square&logo=github)](https://github.com/may-leth)
+
+---
+
+© Mayleth Carrascal Molina. Todos los derechos reservados. El código es público para que se pueda revisar, pero no tiene licencia para reutilizarlo.
