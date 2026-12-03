@@ -18,6 +18,9 @@ spring:
     password: ${MAIL_PASSWORD:}
     properties:
       mail.smtp.starttls.enable: ${MAIL_STARTTLS:false}
+      mail.smtp.connectiontimeout: 10000
+      mail.smtp.timeout: 10000
+      mail.smtp.writetimeout: 10000
   modulith:
     events:
       completion-mode: delete
