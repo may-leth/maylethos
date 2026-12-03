@@ -55,6 +55,10 @@ maylethos:
     retention: 30d
 
 management:
+  endpoint:
+    health:
+      probes:
+        enabled: true
   health:
     mail:
       enabled: false
