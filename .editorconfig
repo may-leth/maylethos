@@ -11,5 +11,8 @@ indent_size = 4
 [*.{yml,yaml,json}]
 indent_size = 2
 
+[frontend/**]
+indent_size = 2
+
 [*.{cmd,bat}]
 end_of_line = crlf
