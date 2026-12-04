@@ -1,6 +1,7 @@
 .window {
   display: flex;
   flex-direction: column;
+  min-height: 0;
   border: 3px solid #0842d6;
   border-radius: 8px 8px 0 0;
   background: #ece9d8;
