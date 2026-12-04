@@ -1,0 +1,31 @@
+.taskbar {
+  display: flex;
+  justify-content: flex-end;
+  height: 40px;
+  background: linear-gradient(
+    to bottom,
+    #3168d5 0%,
+    #4993e6 4%,
+    #2157d7 12%,
+    #2663e0 90%,
+    #1941a5 100%
+  );
+}
+
+.tray {
+  display: flex;
+  align-items: center;
+  padding: 0 1rem;
+  border-left: 1px solid #1042af;
+  background: linear-gradient(
+    to bottom,
+    #0c59b9 0%,
+    #139ee9 5%,
+    #18b9ed 12%,
+    #1077d6 90%,
+    #0b5bc4 100%
+  );
+  box-shadow: inset 1px 0 1px #18bbff;
+  color: #fff;
+  font-size: 0.75rem;
+}
