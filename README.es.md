@@ -184,6 +184,7 @@ Todo se configura con variables de entorno, así que en el repositorio no hay ni
 | `SPRING_DATA_REDIS_URL` | URL de Redis (`rediss://` para TLS) |
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_STARTTLS` | Servidor SMTP |
 | `CONTACT_NOTIFICATION_RECIPIENT`, `CONTACT_NOTIFICATION_SENDER` | Quién recibe los emails de contacto, y desde qué dirección |
+| `CORS_ALLOWED_ORIGINS` | Orígenes web que pueden llamar a la API, separados por comas (`http://localhost:5173` por defecto) |
 | `PORT` | Puerto HTTP (8080 por defecto) |
 
 Los límites del formulario de contacto (3 mensajes por hora por cliente) y el plazo de borrado (30 días) están en [`application.yaml`](backend/src/main/resources/application.yaml).
