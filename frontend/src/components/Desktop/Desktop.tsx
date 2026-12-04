@@ -1,3 +1,4 @@
+import Taskbar from '../Taskbar/Taskbar.tsx'
 import styles from './Desktop.module.css'
 
 function Desktop() {
@@ -6,6 +7,7 @@ function Desktop() {
       <main className={styles.workspace}>
         <h1 className={styles.visuallyHidden}>MaylethOS XP</h1>
       </main>
+      <Taskbar />
     </div>
   )
 }
