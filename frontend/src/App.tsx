@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import BootScreen from './components/BootScreen/BootScreen.tsx'
+import Desktop from './components/Desktop/Desktop.tsx'
 
 function App() {
   const [booting, setBooting] = useState(true)
@@ -8,7 +9,7 @@ function App() {
     return <BootScreen onFinish={() => setBooting(false)} />
   }
 
-  return <h1>MaylethOS XP</h1>
+  return <Desktop />
 }
 
 export default App

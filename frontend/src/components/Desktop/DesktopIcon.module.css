@@ -1,0 +1,39 @@
+.icon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  width: 5.5rem;
+  padding: 0.25rem;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.picture {
+  width: 48px;
+  height: 48px;
+}
+
+.picture svg {
+  width: 100%;
+  height: 100%;
+}
+
+.label {
+  padding: 0 0.125rem;
+  text-shadow: 1px 1px 1px #000;
+}
+
+.icon:hover .label,
+.icon:focus-visible .label {
+  background: #0b61ff;
+  text-shadow: none;
+}
+
+.icon:focus-visible {
+  outline: 1px dotted #fff;
+}
