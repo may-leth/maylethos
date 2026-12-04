@@ -1,0 +1,40 @@
+.list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.project {
+  padding: 0.75rem;
+  border: 1px solid #7f9db9;
+  background: #fff;
+}
+
+.title {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+}
+
+.summary {
+  margin: 0 0 0.5rem;
+  font-size: 0.875rem;
+}
+
+.stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.technology {
+  padding: 0.125rem 0.5rem;
+  border: 1px solid #7f9db9;
+  border-radius: 3px;
+  background: #ece9d8;
+  font-size: 0.75rem;
+}

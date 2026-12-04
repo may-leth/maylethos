@@ -1,0 +1,67 @@
+.window {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border: 3px solid #0842d6;
+  border-radius: 8px 8px 0 0;
+  background: #ece9d8;
+  box-shadow: 2px 2px 8px rgb(0 0 0 / 40%);
+}
+
+.titleBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.25rem 0.25rem 0.25rem 0.5rem;
+  border-radius: 5px 5px 0 0;
+  background: linear-gradient(
+    to bottom,
+    #3d95ff 0%,
+    #0a62f0 12%,
+    #0055e6 50%,
+    #0a5ff5 88%,
+    #0046b8 100%
+  );
+}
+
+.title {
+  margin: 0;
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: bold;
+  text-shadow: 1px 1px #0f1089;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid #fff;
+  border-radius: 3px;
+  background: linear-gradient(to bottom, #e9876c 0%, #d3401f 50%, #c13410 100%);
+  cursor: pointer;
+}
+
+.close svg {
+  width: 10px;
+  height: 10px;
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+.close:hover {
+  background: linear-gradient(to bottom, #f19b82 0%, #e35a3a 50%, #d4421b 100%);
+}
+
+.close:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 1px;
+}
+
+.body {
+  padding: 0.75rem;
+  overflow: auto;
+}
