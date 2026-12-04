@@ -184,6 +184,7 @@ Everything comes from environment variables, so no credentials live in the repos
 | `SPRING_DATA_REDIS_URL` | Redis URL (`rediss://` for TLS) |
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_STARTTLS` | SMTP server |
 | `CONTACT_NOTIFICATION_RECIPIENT`, `CONTACT_NOTIFICATION_SENDER` | Who receives the contact emails, and from which address |
+| `CORS_ALLOWED_ORIGINS` | Web origins allowed to call the API, comma-separated (`http://localhost:5173` by default) |
 | `PORT` | HTTP port (8080 by default) |
 
 The contact limits (3 messages per hour per client) and the retention period (30 days) are in [`application.yaml`](backend/src/main/resources/application.yaml).

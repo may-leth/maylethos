@@ -47,6 +47,8 @@ maylethos:
       - Mockito
       - Docker
       - GitHub Actions
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
   contact:
     max-messages-per-window: 3
     rate-limit-window: 1h
