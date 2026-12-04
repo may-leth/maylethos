@@ -1,0 +1,80 @@
+.screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  background: #000;
+  color: #fff;
+  font-family: Tahoma, Verdana, sans-serif;
+}
+
+.logo {
+  margin: 0;
+  font-size: 2.5rem;
+  font-weight: bold;
+  font-style: italic;
+}
+
+.edition {
+  color: #f60;
+}
+
+.progress {
+  position: relative;
+  width: 10rem;
+  height: 1rem;
+  overflow: hidden;
+  border: 2px solid #b2b2b2;
+  border-radius: 4px;
+}
+
+.blocks {
+  position: absolute;
+  inset-block: 2px;
+  left: -2.5rem;
+  width: 2.25rem;
+  background: repeating-linear-gradient(to right, #2c5fe0 0 0.5rem, transparent 0.5rem 0.75rem);
+  animation: slide 2s linear infinite;
+}
+
+@keyframes slide {
+  to {
+    left: 100%;
+  }
+}
+
+.message {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.skip {
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 1px solid #555;
+  border-radius: 3px;
+  background: transparent;
+  color: #ccc;
+  font: inherit;
+  cursor: pointer;
+}
+
+.skip:hover {
+  color: #fff;
+  border-color: #888;
+}
+
+.skip:focus-visible {
+  outline: 2px solid #2c5fe0;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blocks {
+    left: calc(50% - 1.125rem);
+    animation: none;
+  }
+}
