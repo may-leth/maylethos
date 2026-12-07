@@ -30,6 +30,16 @@ function Window({ title, onClose, children }: WindowProps) {
       }}
     >
       <header className={styles.titleBar}>
+        <button
+          type="button"
+          className={styles.back}
+          aria-label="Volver al escritorio"
+          onClick={onClose}
+        >
+          <svg viewBox="0 0 10 10" aria-hidden="true">
+            <path d="M7 1L3 5l4 4" />
+          </svg>
+        </button>
         <h2 id={titleId} className={styles.title}>
           {title}
         </h2>
