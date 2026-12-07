@@ -1,0 +1,63 @@
+import type { ReactNode } from 'react'
+import styles from './Emoticon.module.css'
+
+export type EmoticonName = 'mailbox' | 'smile' | 'duck'
+
+const EMOTICONS: Record<EmoticonName, { label: string; shape: ReactNode }> = {
+  mailbox: {
+    label: 'buzón',
+    shape: (
+      <>
+        <rect x="9" y="12" width="2" height="7" fill="#8b5a2b" />
+        <path d="M2 12V8a4 4 0 0 1 4-4h9a3 3 0 0 1 3 3v5z" fill="#2f6fd6" />
+        <rect x="14" y="1" width="1.2" height="6" fill="#d3401f" />
+        <rect x="15" y="1" width="3" height="2" fill="#d3401f" />
+      </>
+    ),
+  },
+  smile: {
+    label: 'sonrisa',
+    shape: (
+      <>
+        <circle cx="10" cy="10" r="9" fill="#ffd83b" stroke="#c79a00" />
+        <circle cx="7" cy="8" r="1.2" fill="#3b2a00" />
+        <circle cx="13" cy="8" r="1.2" fill="#3b2a00" />
+        <path
+          d="M6 12q4 4 8 0"
+          fill="none"
+          stroke="#3b2a00"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+        />
+      </>
+    ),
+  },
+  duck: {
+    label: 'pato',
+    shape: (
+      <>
+        <ellipse cx="11" cy="14" rx="7" ry="4.5" fill="#ffd83b" />
+        <circle cx="7" cy="8" r="4" fill="#ffd83b" />
+        <path d="M3 8l-2.5 1 2.5 1z" fill="#f28c28" />
+        <circle cx="6" cy="7" r="0.9" fill="#222" />
+        <path d="M11 13q4-1 6 2" fill="none" stroke="#e0b400" strokeWidth="1.2" />
+      </>
+    ),
+  },
+}
+
+type EmoticonProps = {
+  name: EmoticonName
+}
+
+function Emoticon({ name }: EmoticonProps) {
+  const { label, shape } = EMOTICONS[name]
+
+  return (
+    <svg className={styles.emoticon} viewBox="0 0 20 20" role="img" aria-label={label}>
+      {shape}
+    </svg>
+  )
+}
+
+export default Emoticon

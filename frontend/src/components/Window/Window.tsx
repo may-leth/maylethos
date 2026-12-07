@@ -1,21 +1,22 @@
-import { type ReactNode, useEffect, useId, useRef } from 'react'
+import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
 import styles from './Window.module.css'
 
 type WindowProps = {
   title: string
+  icon?: ReactNode
   onClose: () => void
   children: ReactNode
 }
 
-function Window({ title, onClose, children }: WindowProps) {
+function Window({ title, icon, onClose, children }: WindowProps) {
   const titleId = useId()
   const windowRef = useRef<HTMLElement>(null)
+  const [opener] = useState(() => document.activeElement as HTMLElement)
 
   useEffect(() => {
-    const opener = document.activeElement as HTMLElement
     windowRef.current!.focus()
     return () => opener.focus()
-  }, [])
+  }, [opener])
 
   return (
     <section
@@ -40,6 +41,7 @@ function Window({ title, onClose, children }: WindowProps) {
             <path d="M7 1L3 5l4 4" />
           </svg>
         </button>
+        {icon && <span className={styles.icon}>{icon}</span>}
         <h2 id={titleId} className={styles.title}>
           {title}
         </h2>

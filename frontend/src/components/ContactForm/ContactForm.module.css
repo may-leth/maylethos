@@ -1,0 +1,80 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.recipient {
+  padding: 0.375rem 0.5rem;
+  border: 1px solid #ccc;
+  background: #f4f4f4;
+}
+
+.input {
+  padding: 0.375rem 0.5rem;
+  border: 1px solid #7f9db9;
+  background: #fff;
+  font: inherit;
+}
+
+textarea.input {
+  resize: vertical;
+}
+
+.input:focus-visible {
+  outline: 2px solid #0842d6;
+  outline-offset: -1px;
+}
+
+.trap {
+  position: absolute;
+  left: -10000px;
+}
+
+.privacy {
+  margin: 0;
+  color: #444;
+  font-size: 0.75rem;
+}
+
+.problem {
+  margin: 0;
+  color: #a4000f;
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.button {
+  min-height: 44px;
+  padding: 0 1.125rem;
+  border: 1px solid #b6ad92;
+  border-radius: 3px;
+  background: linear-gradient(to bottom, #fff 0%, #ece9d8 85%, #d6d0c0 100%);
+  font: inherit;
+  cursor: pointer;
+}
+
+.primary {
+  border-color: #003c74;
+  font-weight: bold;
+}
+
+.button:focus-visible {
+  outline: 1px dotted #000;
+  outline-offset: -4px;
+}
+
+.button:disabled {
+  color: #aca899;
+  cursor: default;
+}

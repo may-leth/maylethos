@@ -21,11 +21,19 @@ function ProjectList() {
   }, [])
 
   if (state.status === 'loading') {
-    return <p role="status">Cargando proyectos…</p>
+    return (
+      <p role="status" className={styles.message}>
+        Cargando proyectos…
+      </p>
+    )
   }
 
   if (state.status === 'error') {
-    return <p role="alert">No se han podido cargar los proyectos. Inténtalo más tarde.</p>
+    return (
+      <p role="alert" className={styles.message}>
+        No se han podido cargar los proyectos. Inténtalo más tarde.
+      </p>
+    )
   }
 
   return (

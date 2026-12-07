@@ -1,9 +1,18 @@
 const API_URL = import.meta.env.VITE_API_URL
 
-export async function request(path: string, signal: AbortSignal): Promise<Response> {
-  const response = await fetch(`${API_URL}${path}`, { signal })
+export class ApiError extends Error {
+  readonly response: Response
+
+  constructor(response: Response) {
+    super(`API responded with ${response.status}`)
+    this.response = response
+  }
+}
+
+export async function request(path: string, init: RequestInit): Promise<Response> {
+  const response = await fetch(`${API_URL}${path}`, init)
   if (!response.ok) {
-    throw new Error(`API responded with ${response.status}`)
+    throw new ApiError(response)
   }
   return response
 }
