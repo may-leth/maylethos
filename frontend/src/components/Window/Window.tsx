@@ -1,4 +1,4 @@
-import { type ReactNode, useId } from 'react'
+import { type ReactNode, useEffect, useId, useRef } from 'react'
 import styles from './Window.module.css'
 
 type WindowProps = {
@@ -9,11 +9,20 @@ type WindowProps = {
 
 function Window({ title, onClose, children }: WindowProps) {
   const titleId = useId()
+  const windowRef = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    const opener = document.activeElement as HTMLElement
+    windowRef.current!.focus()
+    return () => opener.focus()
+  }, [])
 
   return (
     <section
+      ref={windowRef}
       className={styles.window}
       aria-labelledby={titleId}
+      tabIndex={-1}
       onKeyDown={(event) => {
         if (event.key === 'Escape') {
           onClose()
@@ -21,6 +30,16 @@ function Window({ title, onClose, children }: WindowProps) {
       }}
     >
       <header className={styles.titleBar}>
+        <button
+          type="button"
+          className={styles.back}
+          aria-label="Volver al escritorio"
+          onClick={onClose}
+        >
+          <svg viewBox="0 0 10 10" aria-hidden="true">
+            <path d="M7 1L3 5l4 4" />
+          </svg>
+        </button>
         <h2 id={titleId} className={styles.title}>
           {title}
         </h2>

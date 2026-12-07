@@ -8,6 +8,10 @@
   box-shadow: 2px 2px 8px rgb(0 0 0 / 40%);
 }
 
+.window:focus {
+  outline: none;
+}
+
 .titleBar {
   display: flex;
   align-items: center;
@@ -26,6 +30,7 @@
 }
 
 .title {
+  flex: 1;
   margin: 0;
   color: #fff;
   font-size: 0.875rem;
@@ -64,4 +69,50 @@
 .body {
   padding: 0.75rem;
   overflow: auto;
+}
+
+.back {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .window {
+    flex: 1;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .titleBar {
+    min-height: 44px;
+    padding: 0 0.5rem 0 0;
+    border-radius: 0;
+  }
+
+  .back {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .back svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: #fff;
+    stroke-width: 2;
+  }
+
+  .back:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: -4px;
+  }
+
+  .close {
+    display: none;
+  }
 }

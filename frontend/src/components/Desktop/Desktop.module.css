@@ -55,3 +55,18 @@
   max-height: calc(100% - 4rem);
   translate: -50% 0;
 }
+
+@media (max-width: 640px) {
+  .icons {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    width: auto;
+  }
+
+  .windowSlot {
+    inset: 0;
+    width: auto;
+    max-height: none;
+    translate: none;
+  }
+}

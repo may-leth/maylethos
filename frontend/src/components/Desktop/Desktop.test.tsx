@@ -34,4 +34,16 @@ describe('Desktop', () => {
 
     expect(screen.queryByRole('region', { name: 'Proyectos' })).not.toBeInTheDocument()
   })
+
+  it('returns_focus_to_the_icon_after_closing_its_window', () => {
+    vi.mocked(fetchProjects).mockReturnValue(new Promise(() => {}))
+    render(<Desktop />)
+    const icon = screen.getByRole('button', { name: 'Proyectos' })
+    icon.focus()
+    fireEvent.click(icon)
+
+    fireEvent.keyDown(screen.getByRole('region', { name: 'Proyectos' }), { key: 'Escape' })
+
+    expect(icon).toHaveFocus()
+  })
 })
