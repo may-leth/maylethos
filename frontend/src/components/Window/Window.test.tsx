@@ -27,6 +27,19 @@ describe('Window', () => {
     expect(onClose).toHaveBeenCalledOnce()
   })
 
+  it('goes_back_to_the_desktop_with_the_back_button', () => {
+    const onClose = vi.fn()
+    render(
+      <Window title="Proyectos" onClose={onClose}>
+        <p>Contenido</p>
+      </Window>,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Volver al escritorio' }))
+
+    expect(onClose).toHaveBeenCalledOnce()
+  })
+
   it('closes_with_escape', () => {
     const onClose = vi.fn()
     render(
