@@ -1,4 +1,4 @@
-import { type ReactNode, useId } from 'react'
+import { type ReactNode, useEffect, useId, useRef } from 'react'
 import styles from './Window.module.css'
 
 type WindowProps = {
@@ -9,11 +9,20 @@ type WindowProps = {
 
 function Window({ title, onClose, children }: WindowProps) {
   const titleId = useId()
+  const windowRef = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    const opener = document.activeElement as HTMLElement
+    windowRef.current!.focus()
+    return () => opener.focus()
+  }, [])
 
   return (
     <section
+      ref={windowRef}
       className={styles.window}
       aria-labelledby={titleId}
+      tabIndex={-1}
       onKeyDown={(event) => {
         if (event.key === 'Escape') {
           onClose()
