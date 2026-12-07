@@ -20,13 +20,14 @@ describe('ContactForm', () => {
     vi.resetAllMocks()
   })
 
-  it('sends_the_message_and_confirms_it', async () => {
+  it('sends_the_message_and_reports_its_subject', async () => {
     vi.mocked(sendContactMessage).mockResolvedValue({ status: 'sent' })
-    render(<ContactForm onDiscard={vi.fn()} />)
+    const onSent = vi.fn()
+    render(<ContactForm onSent={onSent} onDiscard={vi.fn()} />)
 
     fillAndSend()
 
-    expect(await screen.findByRole('status')).toHaveTextContent('Mensaje enviado.')
+    await vi.waitFor(() => expect(onSent).toHaveBeenCalledWith('Hola'))
     expect(sendContactMessage).toHaveBeenCalledWith({
       name: 'Ada',
       email: 'ada@example.com',
@@ -37,7 +38,7 @@ describe('ContactForm', () => {
   })
 
   it('does_not_send_an_incomplete_form', () => {
-    render(<ContactForm onDiscard={vi.fn()} />)
+    render(<ContactForm onSent={vi.fn()} onDiscard={vi.fn()} />)
 
     fireEvent.click(screen.getByRole('button', { name: 'Enviar' }))
 
@@ -46,7 +47,7 @@ describe('ContactForm', () => {
 
   it('disables_the_button_while_sending', () => {
     vi.mocked(sendContactMessage).mockReturnValue(new Promise(() => {}))
-    render(<ContactForm onDiscard={vi.fn()} />)
+    render(<ContactForm onSent={vi.fn()} onDiscard={vi.fn()} />)
 
     fillAndSend()
 
@@ -58,7 +59,7 @@ describe('ContactForm', () => {
       status: 'rate-limited',
       retryAfterSeconds: 2700,
     })
-    render(<ContactForm onDiscard={vi.fn()} />)
+    render(<ContactForm onSent={vi.fn()} onDiscard={vi.fn()} />)
 
     fillAndSend()
 
@@ -72,7 +73,7 @@ describe('ContactForm', () => {
       status: 'rate-limited',
       retryAfterSeconds: 30,
     })
-    render(<ContactForm onDiscard={vi.fn()} />)
+    render(<ContactForm onSent={vi.fn()} onDiscard={vi.fn()} />)
 
     fillAndSend()
 
@@ -83,7 +84,7 @@ describe('ContactForm', () => {
 
   it('keeps_the_message_after_an_error', async () => {
     vi.mocked(sendContactMessage).mockRejectedValue(new Error('API responded with 500'))
-    render(<ContactForm onDiscard={vi.fn()} />)
+    render(<ContactForm onSent={vi.fn()} onDiscard={vi.fn()} />)
 
     fillAndSend()
 
@@ -93,7 +94,7 @@ describe('ContactForm', () => {
   })
 
   it('hides_the_trap_field_from_people', () => {
-    render(<ContactForm onDiscard={vi.fn()} />)
+    render(<ContactForm onSent={vi.fn()} onDiscard={vi.fn()} />)
 
     const trap = screen.getByLabelText('Deja este campo vacío')
 
@@ -103,7 +104,7 @@ describe('ContactForm', () => {
 
   it('discards_the_draft', () => {
     const onDiscard = vi.fn()
-    render(<ContactForm onDiscard={onDiscard} />)
+    render(<ContactForm onSent={vi.fn()} onDiscard={onDiscard} />)
 
     fireEvent.click(screen.getByRole('button', { name: 'Descartar' }))
 

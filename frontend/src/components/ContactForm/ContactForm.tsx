@@ -6,15 +6,15 @@ import styles from './ContactForm.module.css'
 type State =
   | { status: 'idle' }
   | { status: 'sending' }
-  | { status: 'sent' }
   | { status: 'rate-limited'; retryAfterMinutes: number }
   | { status: 'error' }
 
 type ContactFormProps = {
+  onSent: (subject: string) => void
   onDiscard: () => void
 }
 
-function ContactForm({ onDiscard }: ContactFormProps) {
+function ContactForm({ onSent, onDiscard }: ContactFormProps) {
   const [state, setState] = useState<State>({ status: 'idle' })
   const id = useId()
 
@@ -31,22 +31,17 @@ function ContactForm({ onDiscard }: ContactFormProps) {
         message: field('message'),
         website: field('website'),
       })
-      setState(
-        result.status === 'sent'
-          ? { status: 'sent' }
-          : { status: 'rate-limited', retryAfterMinutes: Math.ceil(result.retryAfterSeconds / 60) },
-      )
+      if (result.status === 'sent') {
+        onSent(field('subject'))
+      } else {
+        setState({
+          status: 'rate-limited',
+          retryAfterMinutes: Math.ceil(result.retryAfterSeconds / 60),
+        })
+      }
     } catch {
       setState({ status: 'error' })
     }
-  }
-
-  if (state.status === 'sent') {
-    return (
-      <p role="status" className={styles.notice}>
-        Mensaje enviado. Ya viaja por mi backend hasta mi correo.
-      </p>
-    )
   }
 
   return (

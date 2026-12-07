@@ -49,14 +49,6 @@ textarea.input {
   color: #a4000f;
 }
 
-.notice {
-  margin: 0;
-  padding: 0.625rem;
-  border: 1px solid #5bb33a;
-  background: #eaf8e3;
-  color: #1f5e0e;
-}
-
 .actions {
   display: flex;
   gap: 0.5rem;
