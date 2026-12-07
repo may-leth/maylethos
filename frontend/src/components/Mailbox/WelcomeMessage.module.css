@@ -1,0 +1,25 @@
+.message {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  line-height: 1.55;
+}
+
+.message p {
+  margin: 0;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid #b5c9ea;
+  background: #f4f8ff;
+}
+
+.subject {
+  margin: 0;
+  font-size: inherit;
+  font-weight: normal;
+}

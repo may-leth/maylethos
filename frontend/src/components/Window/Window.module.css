@@ -29,6 +29,15 @@
   );
 }
 
+.icon {
+  display: grid;
+}
+
+.icon svg {
+  width: 18px;
+  height: 18px;
+}
+
 .title {
   flex: 1;
   margin: 0;
@@ -67,7 +76,6 @@
 }
 
 .body {
-  padding: 0.75rem;
   overflow: auto;
 }
 
