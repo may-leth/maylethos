@@ -52,4 +52,30 @@ describe('Window', () => {
 
     expect(onClose).not.toHaveBeenCalled()
   })
+
+  it('moves_focus_into_the_window_when_opened', () => {
+    render(
+      <Window title="Proyectos" onClose={vi.fn()}>
+        <p>Contenido</p>
+      </Window>,
+    )
+
+    expect(screen.getByRole('region', { name: 'Proyectos' })).toHaveFocus()
+  })
+
+  it('returns_focus_to_the_opener_when_closed', () => {
+    const opener = document.createElement('button')
+    document.body.append(opener)
+    opener.focus()
+    const { unmount } = render(
+      <Window title="Proyectos" onClose={vi.fn()}>
+        <p>Contenido</p>
+      </Window>,
+    )
+
+    unmount()
+
+    expect(opener).toHaveFocus()
+    opener.remove()
+  })
 })
