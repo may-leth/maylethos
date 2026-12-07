@@ -46,4 +46,38 @@ describe('Desktop', () => {
 
     expect(icon).toHaveFocus()
   })
+
+  it('opens_the_contact_window_from_its_icon', () => {
+    render(<Desktop />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Contacta conmigo' }))
+
+    expect(screen.getByRole('region', { name: 'Contacta conmigo' })).toBeInTheDocument()
+  })
+
+  it('shows_one_window_at_a_time', () => {
+    vi.mocked(fetchProjects).mockReturnValue(new Promise(() => {}))
+    render(<Desktop />)
+    fireEvent.click(screen.getByRole('button', { name: 'Proyectos' }))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Contacta conmigo' }))
+
+    expect(screen.queryByRole('region', { name: 'Proyectos' })).not.toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Contacta conmigo' })).toBeInTheDocument()
+  })
+
+  it('returns_focus_to_the_last_used_icon_after_switching_windows', () => {
+    vi.mocked(fetchProjects).mockReturnValue(new Promise(() => {}))
+    render(<Desktop />)
+    const projectsIcon = screen.getByRole('button', { name: 'Proyectos' })
+    projectsIcon.focus()
+    fireEvent.click(projectsIcon)
+    const contactIcon = screen.getByRole('button', { name: 'Contacta conmigo' })
+    contactIcon.focus()
+    fireEvent.click(contactIcon)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cerrar' }))
+
+    expect(contactIcon).toHaveFocus()
+  })
 })

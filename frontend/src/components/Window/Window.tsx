@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useId, useRef } from 'react'
+import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
 import styles from './Window.module.css'
 
 type WindowProps = {
@@ -10,12 +10,12 @@ type WindowProps = {
 function Window({ title, onClose, children }: WindowProps) {
   const titleId = useId()
   const windowRef = useRef<HTMLElement>(null)
+  const [opener] = useState(() => document.activeElement as HTMLElement)
 
   useEffect(() => {
-    const opener = document.activeElement as HTMLElement
     windowRef.current!.focus()
     return () => opener.focus()
-  }, [])
+  }, [opener])
 
   return (
     <section
