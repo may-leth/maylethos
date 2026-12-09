@@ -8,8 +8,8 @@ vi.mock('../../api/profile.ts')
 const PROMPT = 'C:\\Documents and Settings\\Mayleth>'
 const PROFILE: Profile = { name: 'Ada', role: 'Backend', stack: [] }
 
-function renderTerminal(onOpenContact = vi.fn()) {
-  render(<Terminal onOpenContact={onOpenContact} onQuack={vi.fn()} />)
+function renderTerminal(onOpenContact = vi.fn(), onQuack = vi.fn()) {
+  render(<Terminal onOpenContact={onOpenContact} onQuack={onQuack} />)
   return screen.getByLabelText<HTMLInputElement>(PROMPT)
 }
 
@@ -131,6 +131,16 @@ describe('Terminal', () => {
 
     expect(onOpenContact).not.toHaveBeenCalled()
     vi.useRealTimers()
+  })
+
+  it('quacks_when_running_cuac', () => {
+    const onQuack = vi.fn()
+    const input = renderTerminal(vi.fn(), onQuack)
+
+    run(input, 'cuac')
+
+    expect(screen.getByText('¡CUAC!')).toBeInTheDocument()
+    expect(onQuack).toHaveBeenCalledOnce()
   })
 
   it('keeps_the_last_twelve_entries', () => {
