@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { COMMANDS, runCommand, suggest } from './commands.ts'
+import { COMMANDS, complete, runCommand, suggest } from './commands.ts'
 
 describe('runCommand', () => {
   it('lists_the_commands_on_help', () => {
@@ -60,5 +60,15 @@ describe('suggest', () => {
 
   it('suggests_nothing_when_no_command_matches', () => {
     expect(suggest('xyz')).toEqual([])
+  })
+})
+
+describe('complete', () => {
+  it('completes_with_the_first_matching_command', () => {
+    expect(complete('sud')).toBe('sudo contratar-mayleth')
+  })
+
+  it.each(['', 'xyz', 'cls'])('does_not_complete_%j', (input) => {
+    expect(complete(input)).toBeUndefined()
   })
 })
