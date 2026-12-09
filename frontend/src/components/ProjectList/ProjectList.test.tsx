@@ -55,7 +55,7 @@ describe('ProjectList', () => {
       .mockImplementationOnce(
         (signal) =>
           new Promise<ProjectSummary[]>((_, reject) => {
-            signal.addEventListener('abort', () =>
+            signal!.addEventListener('abort', () =>
               reject(new DOMException('Aborted', 'AbortError')),
             )
           }),
