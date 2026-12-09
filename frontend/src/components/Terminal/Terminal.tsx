@@ -1,0 +1,176 @@
+import { type KeyboardEvent, useId, useRef, useState } from 'react'
+import { useDelayedAction } from '../../hooks/useDelayedAction.ts'
+import { type CommandResult, complete, runCommand, suggest } from './commands.ts'
+import { useCommandHistory } from './useCommandHistory.ts'
+import styles from './Terminal.module.css'
+
+const PROMPT = 'C:\\Documents and Settings\\Mayleth>'
+const MAX_ENTRIES = 12
+const MAX_SUGGESTIONS = 5
+const OPEN_CONTACT_DELAY_MS = 1000
+const API_ERROR = 'No se ha podido conectar con la API. Inténtalo en un rato.'
+
+type Entry = {
+  id: number
+  command: string
+  output: string[]
+}
+
+type TerminalProps = {
+  onOpenContact: () => void
+  onQuack: () => void
+}
+
+function Terminal({ onOpenContact, onQuack }: TerminalProps) {
+  const [entries, setEntries] = useState<Entry[]>([])
+  const [input, setInput] = useState('')
+  const nextId = useRef(0)
+  const inputId = useId()
+  const suggestionsId = useId()
+  const history = useCommandHistory()
+  const openContactSoon = useDelayedAction(onOpenContact, OPEN_CONTACT_DELAY_MS)
+
+  function execute(raw: string) {
+    const command = raw.trim()
+    if (!command) {
+      return
+    }
+    history.add(command)
+    setInput('')
+    const result = runCommand(command)
+    if (result.action === 'clear') {
+      setEntries([])
+    } else {
+      print(command, result)
+    }
+    runAction(result.action)
+  }
+
+  function runAction(action: CommandResult['action']) {
+    if (action === 'open-contact') {
+      openContactSoon()
+    } else if (action === 'quack') {
+      onQuack()
+    }
+  }
+
+  function print(command: string, { output, load }: CommandResult) {
+    const id = nextId.current++
+    setEntries((previous) => [...previous, { id, command, output }].slice(-MAX_ENTRIES))
+    if (load) {
+      loadInto(id, load)
+    }
+  }
+
+  async function loadInto(id: number, load: () => Promise<string[]>) {
+    try {
+      append(id, await load())
+    } catch {
+      append(id, [API_ERROR])
+    }
+  }
+
+  function append(id: number, lines: string[]) {
+    setEntries((previous) =>
+      previous.map((entry) =>
+        entry.id === id ? { ...entry, output: [...entry.output, ...lines] } : entry,
+      ),
+    )
+  }
+
+  function textFor(event: KeyboardEvent<HTMLInputElement>): string | undefined {
+    switch (event.key) {
+      case 'ArrowUp':
+        return history.previous()
+      case 'ArrowDown':
+        return history.next()
+      case 'ArrowRight':
+        return event.currentTarget.selectionStart === input.length ? complete(input) : undefined
+      default:
+        return undefined
+    }
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    const text = textFor(event)
+    if (text !== undefined) {
+      event.preventDefault()
+      setInput(text)
+    }
+  }
+
+  return (
+    <div className={styles.terminal}>
+      <div className={styles.screen}>
+        <div className={styles.banner}>
+          <p>MaylethOS XP [Versión 5.1.2600]</p>
+          <p>
+            (C) Copyright 1985-2026 Mayleth Corp. Si tarda, no es Internet Explorer: es el plan
+            gratuito.
+          </p>
+        </div>
+        <div className={styles.history}>
+          <div aria-live="polite">
+            {entries.map((entry) => (
+              <div key={entry.id} className={styles.entry}>
+                <p>
+                  {PROMPT}
+                  {entry.command}
+                </p>
+                {entry.output.map((line, index) => (
+                  <p key={index}>{line}</p>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+        <form
+          className={styles.prompt}
+          onSubmit={(event) => {
+            event.preventDefault()
+            execute(input)
+          }}
+        >
+          <label htmlFor={inputId}>{PROMPT}</label>
+          <input
+            id={inputId}
+            className={styles.input}
+            value={input}
+            onChange={(event) => {
+              setInput(event.target.value)
+              history.stopBrowsing()
+            }}
+            onKeyDown={handleKeyDown}
+            autoComplete="off"
+            spellCheck={false}
+            placeholder="escribe help"
+            aria-describedby={suggestionsId}
+          />
+        </form>
+      </div>
+      <div
+        id={suggestionsId}
+        className={styles.suggestions}
+        role="group"
+        aria-label="Sugerencias de comandos"
+      >
+        <span>Sugerencias:</span>
+        {suggest(input)
+          .slice(0, MAX_SUGGESTIONS)
+          .map(({ command, description }) => (
+            <button
+              key={command}
+              type="button"
+              className={styles.suggestion}
+              onClick={() => execute(command)}
+            >
+              <strong>{command}</strong> <span className={styles.description}>· {description}</span>
+            </button>
+          ))}
+        <span className={styles.keys}>→ autocompleta · ↑ historial · Intro ejecuta</span>
+      </div>
+    </div>
+  )
+}
+
+export default Terminal

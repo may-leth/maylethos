@@ -1,9 +1,19 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fetchProjects } from '../../api/projects.ts'
 import Desktop from './Desktop.tsx'
 
 vi.mock('../../api/projects.ts')
+
+const TERMINAL = 'C:\\WINDOWS\\system32\\cmd.exe - ssh mayleth@portfolio'
+const PROMPT = 'C:\\Documents and Settings\\Mayleth>'
+
+function runInTerminal(command: string) {
+  fireEvent.click(screen.getByRole('button', { name: 'Símbolo del sistema' }))
+  const input = screen.getByLabelText<HTMLInputElement>(PROMPT)
+  fireEvent.change(input, { target: { value: command } })
+  fireEvent.submit(input.form!)
+}
 
 describe('Desktop', () => {
   afterEach(() => {
@@ -79,5 +89,50 @@ describe('Desktop', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Cerrar' }))
 
     expect(contactIcon).toHaveFocus()
+  })
+
+  it('opens_the_terminal_from_its_icon', () => {
+    render(<Desktop />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Símbolo del sistema' }))
+
+    expect(screen.getByRole('region', { name: TERMINAL })).toBeInTheDocument()
+  })
+
+  it('opens_the_contact_window_from_the_terminal', async () => {
+    vi.useFakeTimers()
+    render(<Desktop />)
+    runInTerminal('contacto')
+
+    await act(() => vi.advanceTimersByTimeAsync(1000))
+
+    expect(screen.queryByRole('region', { name: TERMINAL })).not.toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Contacta conmigo' })).toBeInTheDocument()
+    vi.useRealTimers()
+  })
+
+  it('releases_a_flock_of_ducks_on_cuac', async () => {
+    vi.useFakeTimers()
+    render(<Desktop />)
+
+    runInTerminal('cuac')
+
+    expect(screen.getByTestId('duck-flock')).toBeInTheDocument()
+    await act(() => vi.advanceTimersByTimeAsync(3200))
+    expect(screen.queryByTestId('duck-flock')).not.toBeInTheDocument()
+    vi.useRealTimers()
+  })
+
+  it('keeps_the_ducks_while_quacking_again', async () => {
+    vi.useFakeTimers()
+    render(<Desktop />)
+    runInTerminal('cuac')
+    await act(() => vi.advanceTimersByTimeAsync(2000))
+
+    runInTerminal('cuac')
+    await act(() => vi.advanceTimersByTimeAsync(2000))
+
+    expect(screen.getByTestId('duck-flock')).toBeInTheDocument()
+    vi.useRealTimers()
   })
 })

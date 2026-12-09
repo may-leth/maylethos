@@ -1,19 +1,26 @@
 import { useState } from 'react'
+import { useTemporaryFlag } from '../../hooks/useTemporaryFlag.ts'
 import a11y from '../../styles/a11y.module.css'
+import DuckFlock from '../DuckFlock/DuckFlock.tsx'
 import EnvelopeIcon from '../Icons/EnvelopeIcon.tsx'
 import FolderIcon from '../Icons/FolderIcon.tsx'
+import TerminalIcon from '../Icons/TerminalIcon.tsx'
 import Mailbox from '../Mailbox/Mailbox.tsx'
 import ProjectList from '../ProjectList/ProjectList.tsx'
 import Taskbar from '../Taskbar/Taskbar.tsx'
+import Terminal from '../Terminal/Terminal.tsx'
 import Window from '../Window/Window.tsx'
 import DesktopIcon from './DesktopIcon.tsx'
 import styles from './Desktop.module.css'
 
-type OpenWindow = 'projects' | 'contact' | null
+type OpenWindow = 'projects' | 'contact' | 'terminal' | null
+
+const QUACK_DURATION_MS = 3200
 
 function Desktop() {
   const [openWindow, setOpenWindow] = useState<OpenWindow>(null)
   const closeWindow = () => setOpenWindow(null)
+  const [quacking, quack] = useTemporaryFlag(QUACK_DURATION_MS)
 
   return (
     <div className={styles.desktop}>
@@ -25,6 +32,9 @@ function Desktop() {
           </DesktopIcon>
           <DesktopIcon label="Contacta conmigo" onOpen={() => setOpenWindow('contact')}>
             <EnvelopeIcon />
+          </DesktopIcon>
+          <DesktopIcon label="Símbolo del sistema" onOpen={() => setOpenWindow('terminal')}>
+            <TerminalIcon />
           </DesktopIcon>
         </div>
         {openWindow === 'projects' && (
@@ -41,6 +51,18 @@ function Desktop() {
             </Window>
           </div>
         )}
+        {openWindow === 'terminal' && (
+          <div className={`${styles.windowSlot} ${styles.wide}`}>
+            <Window
+              title="C:\WINDOWS\system32\cmd.exe - ssh mayleth@portfolio"
+              icon={<TerminalIcon />}
+              onClose={closeWindow}
+            >
+              <Terminal onOpenContact={() => setOpenWindow('contact')} onQuack={quack} />
+            </Window>
+          </div>
+        )}
+        {quacking && <DuckFlock />}
       </main>
       <Taskbar />
     </div>
