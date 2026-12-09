@@ -2,14 +2,16 @@ import { useState } from 'react'
 import a11y from '../../styles/a11y.module.css'
 import EnvelopeIcon from '../Icons/EnvelopeIcon.tsx'
 import FolderIcon from '../Icons/FolderIcon.tsx'
+import TerminalIcon from '../Icons/TerminalIcon.tsx'
 import Mailbox from '../Mailbox/Mailbox.tsx'
 import ProjectList from '../ProjectList/ProjectList.tsx'
 import Taskbar from '../Taskbar/Taskbar.tsx'
+import Terminal from '../Terminal/Terminal.tsx'
 import Window from '../Window/Window.tsx'
 import DesktopIcon from './DesktopIcon.tsx'
 import styles from './Desktop.module.css'
 
-type OpenWindow = 'projects' | 'contact' | null
+type OpenWindow = 'projects' | 'contact' | 'terminal' | null
 
 function Desktop() {
   const [openWindow, setOpenWindow] = useState<OpenWindow>(null)
@@ -26,6 +28,9 @@ function Desktop() {
           <DesktopIcon label="Contacta conmigo" onOpen={() => setOpenWindow('contact')}>
             <EnvelopeIcon />
           </DesktopIcon>
+          <DesktopIcon label="Símbolo del sistema" onOpen={() => setOpenWindow('terminal')}>
+            <TerminalIcon />
+          </DesktopIcon>
         </div>
         {openWindow === 'projects' && (
           <div className={styles.windowSlot}>
@@ -38,6 +43,17 @@ function Desktop() {
           <div className={`${styles.windowSlot} ${styles.wide}`}>
             <Window title="Contacta conmigo" icon={<EnvelopeIcon />} onClose={closeWindow}>
               <Mailbox />
+            </Window>
+          </div>
+        )}
+        {openWindow === 'terminal' && (
+          <div className={`${styles.windowSlot} ${styles.wide}`}>
+            <Window
+              title="C:\WINDOWS\system32\cmd.exe - ssh mayleth@portfolio"
+              icon={<TerminalIcon />}
+              onClose={closeWindow}
+            >
+              <Terminal onOpenContact={() => setOpenWindow('contact')} />
             </Window>
           </div>
         )}
