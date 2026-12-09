@@ -4,7 +4,7 @@ import { COMMANDS, complete, runCommand, suggest } from './commands.ts'
 describe('runCommand', () => {
   it('lists_the_commands_on_help', () => {
     expect(runCommand('help')).toEqual({
-      output: ['Comandos: help · contacto · sudo contratar-mayleth · cls'],
+      output: ['Comandos: help · whoami · dir · contacto · sudo contratar-mayleth · cls'],
     })
   })
 

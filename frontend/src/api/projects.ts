@@ -8,7 +8,7 @@ export type ProjectSummary = {
   thumbnailUrl?: string
 }
 
-export async function fetchProjects(signal: AbortSignal): Promise<ProjectSummary[]> {
+export async function fetchProjects(signal?: AbortSignal): Promise<ProjectSummary[]> {
   const response = await request('/api/projects', { signal })
   return response.json()
 }
