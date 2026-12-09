@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import Terminal from './Terminal.tsx'
 
@@ -59,14 +59,31 @@ describe('Terminal', () => {
     expect(screen.queryByText(/^Comandos:/)).not.toBeInTheDocument()
   })
 
-  it('opens_the_contact_window', () => {
+  it('opens_the_contact_window_after_a_moment', async () => {
+    vi.useFakeTimers()
     const onOpenContact = vi.fn()
     const input = renderTerminal(onOpenContact)
 
     run(input, 'contacto')
 
     expect(screen.getByText('Abriendo Contacta conmigo...')).toBeInTheDocument()
+    expect(onOpenContact).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(1000)
     expect(onOpenContact).toHaveBeenCalledOnce()
+    vi.useRealTimers()
+  })
+
+  it('does_not_open_the_contact_window_after_being_closed', async () => {
+    vi.useFakeTimers()
+    const onOpenContact = vi.fn()
+    const input = renderTerminal(onOpenContact)
+    run(input, 'contacto')
+
+    cleanup()
+    await vi.advanceTimersByTimeAsync(1000)
+
+    expect(onOpenContact).not.toHaveBeenCalled()
+    vi.useRealTimers()
   })
 
   it('keeps_the_last_twelve_entries', () => {

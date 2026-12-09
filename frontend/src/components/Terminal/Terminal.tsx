@@ -1,10 +1,11 @@
-import { type KeyboardEvent, useId, useRef, useState } from 'react'
+import { type KeyboardEvent, useEffect, useEffectEvent, useId, useRef, useState } from 'react'
 import { runCommand, suggest } from './commands.ts'
 import styles from './Terminal.module.css'
 
 const PROMPT = 'C:\\Documents and Settings\\Mayleth>'
 const MAX_ENTRIES = 12
 const MAX_SUGGESTIONS = 5
+const OPEN_CONTACT_DELAY_MS = 1000
 
 type Entry = {
   id: number
@@ -21,28 +22,46 @@ function Terminal({ onOpenContact }: TerminalProps) {
   const [input, setInput] = useState('')
   const [history, setHistory] = useState<string[]>([])
   const [historyIndex, setHistoryIndex] = useState<number | null>(null)
+  const [contactRequested, setContactRequested] = useState(false)
   const nextId = useRef(0)
   const inputId = useId()
   const suggestionsId = useId()
+  const openContact = useEffectEvent(onOpenContact)
+
+  useEffect(() => {
+    if (!contactRequested) {
+      return
+    }
+    const timeoutId = setTimeout(openContact, OPEN_CONTACT_DELAY_MS)
+    return () => clearTimeout(timeoutId)
+  }, [contactRequested])
 
   function execute(raw: string) {
     const command = raw.trim()
     if (!command) {
       return
     }
+    remember(command)
     const result = runCommand(command)
+    if (result.action === 'clear') {
+      setEntries([])
+    } else {
+      print(command, result.output)
+    }
+    if (result.action === 'open-contact') {
+      setContactRequested(true)
+    }
+  }
+
+  function remember(command: string) {
     setHistory((previous) => [...previous, command])
     setHistoryIndex(null)
     setInput('')
-    if (result.action === 'clear') {
-      setEntries([])
-      return
-    }
-    const entry = { id: nextId.current++, command, output: result.output }
+  }
+
+  function print(command: string, output: string[]) {
+    const entry = { id: nextId.current++, command, output }
     setEntries((previous) => [...previous, entry].slice(-MAX_ENTRIES))
-    if (result.action === 'open-contact') {
-      onOpenContact()
-    }
   }
 
   function showHistory(index: number | null) {
