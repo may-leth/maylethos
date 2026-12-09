@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import { useTemporaryFlag } from '../../hooks/useTemporaryFlag.ts'
 import a11y from '../../styles/a11y.module.css'
+import DuckFlock from '../DuckFlock/DuckFlock.tsx'
 import EnvelopeIcon from '../Icons/EnvelopeIcon.tsx'
 import FolderIcon from '../Icons/FolderIcon.tsx'
 import TerminalIcon from '../Icons/TerminalIcon.tsx'
@@ -13,9 +15,12 @@ import styles from './Desktop.module.css'
 
 type OpenWindow = 'projects' | 'contact' | 'terminal' | null
 
+const QUACK_DURATION_MS = 3200
+
 function Desktop() {
   const [openWindow, setOpenWindow] = useState<OpenWindow>(null)
   const closeWindow = () => setOpenWindow(null)
+  const [quacking, quack] = useTemporaryFlag(QUACK_DURATION_MS)
 
   return (
     <div className={styles.desktop}>
@@ -53,10 +58,11 @@ function Desktop() {
               icon={<TerminalIcon />}
               onClose={closeWindow}
             >
-              <Terminal onOpenContact={() => setOpenWindow('contact')} />
+              <Terminal onOpenContact={() => setOpenWindow('contact')} onQuack={quack} />
             </Window>
           </div>
         )}
+        {quacking && <DuckFlock />}
       </main>
       <Taskbar />
     </div>

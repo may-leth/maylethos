@@ -1,0 +1,38 @@
+.flock {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.duck {
+  position: absolute;
+  width: 56px;
+  height: 56px;
+  filter: drop-shadow(0 3px 3px rgb(0 0 0 / 35%));
+  shape-rendering: crispEdges;
+  animation: swim 2.4s ease-out both;
+}
+
+@keyframes swim {
+  0% {
+    opacity: 0;
+    transform: translateY(30px) scale(0.6);
+  }
+
+  20% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(-80px) scale(1.1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .duck {
+    animation: none;
+  }
+}
