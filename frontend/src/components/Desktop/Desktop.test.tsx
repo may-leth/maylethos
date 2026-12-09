@@ -1,9 +1,11 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fetchProjects } from '../../api/projects.ts'
+import { playQuack } from '../../sound/quack.ts'
 import Desktop from './Desktop.tsx'
 
 vi.mock('../../api/projects.ts')
+vi.mock('../../sound/quack.ts')
 
 const TERMINAL = 'C:\\WINDOWS\\system32\\cmd.exe - ssh mayleth@portfolio'
 const PROMPT = 'C:\\Documents and Settings\\Mayleth>'
@@ -18,6 +20,7 @@ function runInTerminal(command: string) {
 describe('Desktop', () => {
   afterEach(() => {
     vi.resetAllMocks()
+    localStorage.clear()
   })
 
   it('starts_without_open_windows', () => {
@@ -134,5 +137,33 @@ describe('Desktop', () => {
 
     expect(screen.getByTestId('duck-flock')).toBeInTheDocument()
     vi.useRealTimers()
+  })
+
+  it('quacks_out_loud_on_cuac', () => {
+    render(<Desktop />)
+
+    runInTerminal('cuac')
+
+    expect(playQuack).toHaveBeenCalledOnce()
+  })
+
+  it('stays_silent_on_cuac_when_muted', () => {
+    render(<Desktop />)
+    fireEvent.click(screen.getByRole('button', { name: 'Silenciar sonido' }))
+
+    runInTerminal('cuac')
+
+    expect(playQuack).not.toHaveBeenCalled()
+    expect(screen.getByTestId('duck-flock')).toBeInTheDocument()
+  })
+
+  it('remembers_the_mute_after_reloading', () => {
+    const { unmount } = render(<Desktop />)
+    fireEvent.click(screen.getByRole('button', { name: 'Silenciar sonido' }))
+    unmount()
+
+    render(<Desktop />)
+
+    expect(screen.getByRole('button', { name: 'Activar sonido' })).toBeInTheDocument()
   })
 })

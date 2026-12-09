@@ -15,7 +15,8 @@
 .tray {
   display: flex;
   align-items: center;
-  padding: 0 1rem;
+  gap: 0.25rem;
+  padding: 0 1rem 0 0.25rem;
   border-left: 1px solid #1042af;
   background: linear-gradient(
     to bottom,
@@ -28,4 +29,26 @@
   box-shadow: inset 1px 0 1px #18bbff;
   color: #fff;
   font-size: 0.75rem;
+}
+
+.mute {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  min-width: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.mute svg {
+  width: 20px;
+  height: 20px;
+}
+
+.mute:focus-visible {
+  outline: 1px dotted #fff;
+  outline-offset: -4px;
 }

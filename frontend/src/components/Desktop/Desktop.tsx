@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import { useMutePreference } from '../../hooks/useMutePreference.ts'
 import { useTemporaryFlag } from '../../hooks/useTemporaryFlag.ts'
+import { playQuack } from '../../sound/quack.ts'
 import a11y from '../../styles/a11y.module.css'
 import DuckFlock from '../DuckFlock/DuckFlock.tsx'
 import EnvelopeIcon from '../Icons/EnvelopeIcon.tsx'
@@ -21,6 +23,14 @@ function Desktop() {
   const [openWindow, setOpenWindow] = useState<OpenWindow>(null)
   const closeWindow = () => setOpenWindow(null)
   const [quacking, quack] = useTemporaryFlag(QUACK_DURATION_MS)
+  const [muted, toggleMute] = useMutePreference()
+
+  function handleQuack() {
+    if (!muted) {
+      playQuack()
+    }
+    quack()
+  }
 
   return (
     <div className={styles.desktop}>
@@ -58,13 +68,13 @@ function Desktop() {
               icon={<TerminalIcon />}
               onClose={closeWindow}
             >
-              <Terminal onOpenContact={() => setOpenWindow('contact')} onQuack={quack} />
+              <Terminal onOpenContact={() => setOpenWindow('contact')} onQuack={handleQuack} />
             </Window>
           </div>
         )}
         {quacking && <DuckFlock />}
       </main>
-      <Taskbar />
+      <Taskbar muted={muted} onToggleMute={toggleMute} />
     </div>
   )
 }
