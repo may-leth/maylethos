@@ -2,7 +2,8 @@
 
 > Un escritorio al estilo de Windows XP en el que cada ventana funciona con una API real en Spring Boot.
 
-[![Backend CI](https://img.shields.io/github/actions/workflow/status/may-leth/maylethos/backend-ci.yml?branch=dev&label=CI&logo=githubactions&logoColor=white&style=flat-square)](https://github.com/may-leth/maylethos/actions/workflows/backend-ci.yml?query=branch%3Adev)
+[![Backend CI](https://img.shields.io/github/actions/workflow/status/may-leth/maylethos/backend-ci.yml?branch=dev&label=Backend%20CI&logo=githubactions&logoColor=white&style=flat-square)](https://github.com/may-leth/maylethos/actions/workflows/backend-ci.yml?query=branch%3Adev)
+[![Frontend CI](https://img.shields.io/github/actions/workflow/status/may-leth/maylethos/frontend-ci.yml?branch=dev&label=Frontend%20CI&logo=githubactions&logoColor=white&style=flat-square)](https://github.com/may-leth/maylethos/actions/workflows/frontend-ci.yml?query=branch%3Adev)
 [![Estado de la API](https://img.shields.io/website?url=https%3A%2F%2Fmaylethos-api.onrender.com%2Factuator%2Fhealth%2Fliveness&label=API&up_message=online&down_message=dormida&logo=render&logoColor=white&style=flat-square)](https://maylethos-api.onrender.com/api/me)
 [![Último commit](https://img.shields.io/github/last-commit/may-leth/maylethos/dev?label=%C3%BAltimo%20commit&style=flat-square)](https://github.com/may-leth/maylethos/commits/dev)
 [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-FE5196?style=flat-square&logo=conventionalcommits&logoColor=white)](https://www.conventionalcommits.org)
@@ -13,6 +14,9 @@
 ![Redis](https://img.shields.io/badge/Redis-DC382D?style=for-the-badge&logo=redis&logoColor=white)
 ![OpenAPI](https://img.shields.io/badge/OpenAPI_3.1-6BA539?style=for-the-badge&logo=openapiinitiative&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
+![React](https://img.shields.io/badge/React_19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)
 ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
 
 🇬🇧 [Read in English](README.md)
@@ -34,7 +38,11 @@
 
 ## Pruébala
 
-La API está en producción:
+**Abre el escritorio: [maylethos.onrender.com](https://maylethos.onrender.com)**
+
+La pantalla de arranque te acompaña mientras despierta la API. Después, abre *Proyectos* para ver mis proyectos o *Contacta conmigo* para enviarme un mensaje que llega de verdad a mi correo. También funciona en el móvil.
+
+La API también es pública:
 
 | Endpoint | Qué devuelve |
 |---|---|
@@ -66,7 +74,7 @@ Este repositorio es un monorepo:
 |---|---|
 | [`api/`](api) | Contrato OpenAPI, la única fuente de verdad de la API |
 | [`backend/`](backend) | API en Spring Boot |
-| `frontend/` | Escritorio en React (en desarrollo) |
+| [`frontend/`](frontend) | Escritorio en React |
 
 ## Arquitectura
 
@@ -108,11 +116,15 @@ flowchart LR
 | `contact` | Formulario de contacto: antispam, límite de envíos, guardado, email y borrado |
 | `shared` | Resolución del idioma y textos bilingües |
 
-En producción, todos los servicios están en Frankfurt para que los datos personales se queden en la UE:
+El escritorio es una aplicación React de una sola página. Cada ventana es un componente, las llamadas a la API están en `src/api` y en el navegador no hay ningún secreto: la única configuración es la URL pública de la API.
+
+En producción, el escritorio es un sitio estático, y la API y sus servicios están en Frankfurt para que los datos personales se queden en la UE:
 
 ```mermaid
 flowchart LR
-    GitHub["GitHub (main)"] -- "cuando pasa la CI" --> Render["Render<br/>imagen Docker"]
+    GitHub["GitHub (main)"] -- "cuando pasa la CI" --> Web["Render<br/>sitio estático"]
+    GitHub -- "cuando pasa la CI" --> Render["Render<br/>imagen Docker"]
+    Web -. "el navegador llama a la API (CORS)" .-> Render
     Render --> Neon[("Neon<br/>PostgreSQL")]
     Render --> Upstash[("Upstash<br/>Redis")]
     Render --> Resend["Resend<br/>email"]
@@ -127,7 +139,10 @@ flowchart LR
 | Arquitectura | Spring Modulith (módulos, registro de publicación de eventos) |
 | API | OpenAPI 3.1, contract-first con OpenAPI Generator |
 | Datos | PostgreSQL 17, Flyway, Hibernate 7, Redis |
-| Tests | JUnit 5, Mockito, AssertJ, MockMvcTester, Testcontainers, JaCoCo |
+| Tests del backend | JUnit 5, Mockito, AssertJ, MockMvcTester, Testcontainers, JaCoCo |
+| Frontend | React 19, TypeScript 6, Vite 8, CSS Modules |
+| Tests del frontend | Vitest, Testing Library, jsdom, cobertura con V8 |
+| Estilo de código | ESLint, Prettier, EditorConfig |
 | Contenedores | Docker (multi-stage, sin root, Class Data Sharing), Docker Compose, Mailpit |
 | CI/CD | GitHub Actions, Render (despliega desde `main` cuando pasa la CI) |
 | Seguridad | Dependabot, CodeQL, secret scanning con push protection |
@@ -153,7 +168,9 @@ Todos los errores usan `application/problem+json` ([RFC 9457](https://www.rfc-ed
 
 ## Cómo ejecutarlo
 
-**Requisitos:** Java 21 y Docker.
+**Requisitos:** Java 21, Docker y Node.js 26.
+
+### Backend
 
 ```bash
 cd backend
@@ -174,6 +191,29 @@ Para construir la imagen de producción, desde la raíz del repositorio:
 docker build -f backend/Dockerfile -t maylethos-api .
 ```
 
+### Frontend
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+El escritorio se abre en `http://localhost:5173` y llama a la API local en `http://localhost:8080`. Si ese puerto está ocupado, arranca la API con otro `PORT` y apunta el escritorio a ella en `frontend/.env.local`, que git ignora:
+
+```
+VITE_API_URL=http://localhost:8081
+```
+
+Para pasar las mismas comprobaciones que la CI:
+
+```bash
+npm run lint
+npm run format:check
+npm run coverage
+npm run build
+```
+
 ## Configuración
 
 Todo se configura con variables de entorno, así que en el repositorio no hay ninguna credencial. En local, los valores por defecto funcionan con Docker Compose.
@@ -189,12 +229,15 @@ Todo se configura con variables de entorno, así que en el repositorio no hay ni
 
 Los límites del formulario de contacto (3 mensajes por hora por cliente) y el plazo de borrado (30 días) están en [`application.yaml`](backend/src/main/resources/application.yaml).
 
+El escritorio lee una sola variable, `VITE_API_URL`, de [`frontend/.env`](frontend/.env) en local y de [`frontend/.env.production`](frontend/.env.production) al desplegarse. Termina dentro del JavaScript público, así que nunca contiene secretos.
+
 ## Estrategia de tests
 
 * **Tests unitarios** (JUnit 5, Mockito) donde hay lógica de decisión: el campo trampa, el límite de envíos y el contenido del email.
 * **Tests de integración** (Testcontainers) contra PostgreSQL y Redis reales: lo que un mock no puede demostrar, como el script atómico de Redis, las restricciones de la base de datos, el JSON de cada endpoint o el email que se envía cuando se confirma la transacción.
 * **Test de arquitectura:** Spring Modulith comprueba que ningún módulo usa piezas internas de otro.
 * **Umbral de cobertura:** JaCoCo hace fallar el build por debajo del 90 % de líneas o del 85 % de ramas, y cada pull request recibe un comentario con la cobertura.
+* **Tests del frontend** (Vitest, Testing Library): los componentes se buscan por su rol y su etiqueta, como los encontraría un lector de pantalla; la API se simula, y los temporizadores falsos controlan la pantalla de arranque y el reloj. Se aplica el mismo umbral del 90 % y el 85 %.
 
 ## Decisiones técnicas
 
@@ -223,6 +266,12 @@ El arranque en la instancia gratuita pasó de unos 170 s a 44 s, midiendo despu�
 ### Health checks que no exageran
 La plataforma consulta `/actuator/health/liveness`, así que un problema puntual de Redis o de la base de datos no reinicia toda la API.
 
+### Una pantalla de arranque que disimula el despertar
+La API gratuita se duerme, así que el escritorio empieza con una pantalla de arranque al estilo XP que espera a `GET /api/me`. Dura al menos 1,5 s para que no parpadee, deja entrar si la API falla y tiene un botón para saltarla. Con las animaciones reducidas, la barra de carga se queda quieta.
+
+### Un escritorio accesible
+Los iconos y los controles son botones de verdad; al abrir una ventana el foco pasa a ella y al cerrarla vuelve a quien la abrió; Escape cierra las ventanas, y los errores se anuncian a los lectores de pantalla. En el móvil, las ventanas ocupan toda la pantalla, con una flecha para volver y zonas táctiles de 44 px.
+
 ## Cómo trabajo
 
 * `dev` y `main` están protegidas: todo cambio entra por pull request con la CI en verde.
@@ -236,7 +285,9 @@ La plataforma consulta `/actuator/health/liveness`, así que un problema puntual
 - [x] API de perfil, proyectos y contacto
 - [x] Despliegue con entrega continua
 - [x] Optimización del arranque
-- [ ] Escritorio de MaylethOS XP en React
+- [x] Escritorio de MaylethOS XP: pantalla de arranque, barra de tareas, ventana de proyectos y cliente de correo
+- [ ] Terminal, MayChat, MayPlayer y Buscabugs
+- [ ] Cambio de idioma español e inglés en el escritorio
 - [ ] Vídeos de los proyectos en español e inglés, con subtítulos y transcripciones
 - [ ] Documentación interactiva de la API
 

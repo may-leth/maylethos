@@ -2,7 +2,8 @@
 
 > A Windows XP–style desktop where every window is backed by a real Spring Boot API.
 
-[![Backend CI](https://img.shields.io/github/actions/workflow/status/may-leth/maylethos/backend-ci.yml?branch=dev&label=CI&logo=githubactions&logoColor=white&style=flat-square)](https://github.com/may-leth/maylethos/actions/workflows/backend-ci.yml?query=branch%3Adev)
+[![Backend CI](https://img.shields.io/github/actions/workflow/status/may-leth/maylethos/backend-ci.yml?branch=dev&label=Backend%20CI&logo=githubactions&logoColor=white&style=flat-square)](https://github.com/may-leth/maylethos/actions/workflows/backend-ci.yml?query=branch%3Adev)
+[![Frontend CI](https://img.shields.io/github/actions/workflow/status/may-leth/maylethos/frontend-ci.yml?branch=dev&label=Frontend%20CI&logo=githubactions&logoColor=white&style=flat-square)](https://github.com/may-leth/maylethos/actions/workflows/frontend-ci.yml?query=branch%3Adev)
 [![API status](https://img.shields.io/website?url=https%3A%2F%2Fmaylethos-api.onrender.com%2Factuator%2Fhealth%2Fliveness&label=API&up_message=online&down_message=asleep&logo=render&logoColor=white&style=flat-square)](https://maylethos-api.onrender.com/api/me)
 [![Last commit](https://img.shields.io/github/last-commit/may-leth/maylethos/dev?style=flat-square)](https://github.com/may-leth/maylethos/commits/dev)
 [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-FE5196?style=flat-square&logo=conventionalcommits&logoColor=white)](https://www.conventionalcommits.org)
@@ -13,6 +14,9 @@
 ![Redis](https://img.shields.io/badge/Redis-DC382D?style=for-the-badge&logo=redis&logoColor=white)
 ![OpenAPI](https://img.shields.io/badge/OpenAPI_3.1-6BA539?style=for-the-badge&logo=openapiinitiative&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
+![React](https://img.shields.io/badge/React_19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)
 ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
 
 🇪🇸 [Leer en español](README.es.md)
@@ -34,7 +38,11 @@
 
 ## Try it
 
-The API is live:
+**Open the desktop: [maylethos.onrender.com](https://maylethos.onrender.com)**
+
+The boot screen keeps you company while the API wakes up. Then open *Proyectos* to browse my projects or *Contacta conmigo* to send me a message that really reaches my inbox. It also works on phones.
+
+The API is public too:
 
 | Endpoint | What you get |
 |---|---|
@@ -66,7 +74,7 @@ This repository is a monorepo:
 |---|---|
 | [`api/`](api) | OpenAPI contract, the single source of truth for the API |
 | [`backend/`](backend) | Spring Boot API |
-| `frontend/` | React desktop (in progress) |
+| [`frontend/`](frontend) | React desktop |
 
 ## Architecture
 
@@ -108,11 +116,15 @@ flowchart LR
 | `contact` | Contact form: anti-spam, rate limit, storage, email and retention |
 | `shared` | Language resolution and bilingual text |
 
-In production, every service runs in Frankfurt to keep personal data in the EU:
+The desktop is a React single-page app. Each window is a component, the API calls live in `src/api`, and nothing in the browser holds secrets: the only configuration is the public API URL.
+
+In production, the desktop is a static site and the API and its services run in Frankfurt, to keep personal data in the EU:
 
 ```mermaid
 flowchart LR
-    GitHub["GitHub (main)"] -- "after CI passes" --> Render["Render<br/>Docker image"]
+    GitHub["GitHub (main)"] -- "after CI passes" --> Web["Render<br/>static site"]
+    GitHub -- "after CI passes" --> Render["Render<br/>Docker image"]
+    Web -. "browser calls the API (CORS)" .-> Render
     Render --> Neon[("Neon<br/>PostgreSQL")]
     Render --> Upstash[("Upstash<br/>Redis")]
     Render --> Resend["Resend<br/>email"]
@@ -127,7 +139,10 @@ flowchart LR
 | Architecture | Spring Modulith (modules, event publication registry) |
 | API | OpenAPI 3.1, contract-first with OpenAPI Generator |
 | Data | PostgreSQL 17, Flyway, Hibernate 7, Redis |
-| Testing | JUnit 5, Mockito, AssertJ, MockMvcTester, Testcontainers, JaCoCo |
+| Backend testing | JUnit 5, Mockito, AssertJ, MockMvcTester, Testcontainers, JaCoCo |
+| Frontend | React 19, TypeScript 6, Vite 8, CSS Modules |
+| Frontend testing | Vitest, Testing Library, jsdom, V8 coverage |
+| Code style | ESLint, Prettier, EditorConfig |
 | Containers | Docker (multi-stage, non-root, Class Data Sharing), Docker Compose, Mailpit |
 | CI/CD | GitHub Actions, Render (deploys from `main` after CI passes) |
 | Security | Dependabot, CodeQL, secret scanning with push protection |
@@ -153,7 +168,9 @@ Every error uses `application/problem+json` ([RFC 9457](https://www.rfc-editor.o
 
 ## Getting started
 
-**Requirements:** Java 21 and Docker.
+**Requirements:** Java 21, Docker and Node.js 26.
+
+### Backend
 
 ```bash
 cd backend
@@ -174,6 +191,29 @@ Build the production image, from the repository root:
 docker build -f backend/Dockerfile -t maylethos-api .
 ```
 
+### Frontend
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+The desktop opens at `http://localhost:5173` and calls the local API at `http://localhost:8080`. If that port is busy, start the API with another `PORT` and point the desktop to it in `frontend/.env.local`, which git ignores:
+
+```
+VITE_API_URL=http://localhost:8081
+```
+
+Run the checks the CI runs:
+
+```bash
+npm run lint
+npm run format:check
+npm run coverage
+npm run build
+```
+
 ## Configuration
 
 Everything comes from environment variables, so no credentials live in the repository. Locally, the defaults work with Docker Compose.
@@ -189,12 +229,15 @@ Everything comes from environment variables, so no credentials live in the repos
 
 The contact limits (3 messages per hour per client) and the retention period (30 days) are in [`application.yaml`](backend/src/main/resources/application.yaml).
 
+The desktop reads one variable, `VITE_API_URL`, from [`frontend/.env`](frontend/.env) locally and [`frontend/.env.production`](frontend/.env.production) when deployed. It ends up in the public JavaScript, so it never holds secrets.
+
 ## Testing strategy
 
 * **Unit tests** (JUnit 5, Mockito) where there is decision logic: the honeypot, the rate limit and the email content.
 * **Integration tests** (Testcontainers) against real PostgreSQL and Redis: what a mock cannot prove, such as the atomic Redis script, the database constraints, the JSON returned by each endpoint and the email sent after the transaction commits.
 * **Architecture test:** Spring Modulith verifies that no module uses another module's internals.
 * **Coverage gate:** JaCoCo fails the build below 90% of lines or 85% of branches, and every pull request gets a coverage report as a comment.
+* **Frontend tests** (Vitest, Testing Library): components are found by role and label, the way a screen reader finds them; the API is mocked, and fake timers drive the boot screen and the clock. The same 90% and 85% gate applies.
 
 ## Technical decisions
 
@@ -223,6 +266,12 @@ Startup on the free instance went from about 170 s to 44 s, measured after each 
 ### Health checks that do not over-react
 The platform checks `/actuator/health/liveness`, so a temporary Redis or database problem does not restart the whole API.
 
+### A boot screen that hides the cold start
+The free API sleeps, so the desktop starts with an XP-style boot screen that waits for `GET /api/me`. It lasts at least 1.5 s to avoid a flash, lets visitors in if the API fails, and offers a skip button. With reduced motion, the loading bar stays still.
+
+### An accessible desktop
+Icons and controls are real buttons, opening a window moves focus into it and closing it returns focus to whatever opened it, Escape closes windows, and errors are announced to screen readers. On phones, windows fill the screen with a back arrow and 44 px touch targets.
+
 ## How I work
 
 * `dev` and `main` are protected: every change goes through a pull request with green CI.
@@ -236,7 +285,9 @@ The platform checks `/actuator/health/liveness`, so a temporary Redis or databas
 - [x] Profile, projects and contact API
 - [x] Deployment with continuous delivery
 - [x] Startup optimisation
-- [ ] MaylethOS XP desktop in React
+- [x] MaylethOS XP desktop: boot screen, taskbar, projects window and mail client
+- [ ] Terminal, MayChat, MayPlayer and Buscabugs
+- [ ] Spanish and English switch in the desktop
 - [ ] Project videos in Spanish and English, with subtitles and transcripts
 - [ ] Interactive API documentation
 
