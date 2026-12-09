@@ -21,6 +21,7 @@ function Desktop() {
   const [openWindow, setOpenWindow] = useState<OpenWindow>(null)
   const closeWindow = () => setOpenWindow(null)
   const [quacking, quack] = useTemporaryFlag(QUACK_DURATION_MS)
+  const [muted, setMuted] = useState(false)
 
   return (
     <div className={styles.desktop}>
@@ -64,7 +65,7 @@ function Desktop() {
         )}
         {quacking && <DuckFlock />}
       </main>
-      <Taskbar />
+      <Taskbar muted={muted} onToggleMute={() => setMuted((current) => !current)} />
     </div>
   )
 }
