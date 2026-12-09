@@ -1,9 +1,11 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fetchProjects } from '../../api/projects.ts'
 import Desktop from './Desktop.tsx'
 
 vi.mock('../../api/projects.ts')
+
+const TERMINAL = 'C:\\WINDOWS\\system32\\cmd.exe - ssh mayleth@portfolio'
 
 describe('Desktop', () => {
   afterEach(() => {
@@ -79,5 +81,28 @@ describe('Desktop', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Cerrar' }))
 
     expect(contactIcon).toHaveFocus()
+  })
+
+  it('opens_the_terminal_from_its_icon', () => {
+    render(<Desktop />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Símbolo del sistema' }))
+
+    expect(screen.getByRole('region', { name: TERMINAL })).toBeInTheDocument()
+  })
+
+  it('opens_the_contact_window_from_the_terminal', async () => {
+    vi.useFakeTimers()
+    render(<Desktop />)
+    fireEvent.click(screen.getByRole('button', { name: 'Símbolo del sistema' }))
+    const input = screen.getByLabelText<HTMLInputElement>('C:\\Documents and Settings\\Mayleth>')
+    fireEvent.change(input, { target: { value: 'contacto' } })
+    fireEvent.submit(input.form!)
+
+    await act(() => vi.advanceTimersByTimeAsync(1000))
+
+    expect(screen.queryByRole('region', { name: TERMINAL })).not.toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Contacta conmigo' })).toBeInTheDocument()
+    vi.useRealTimers()
   })
 })
