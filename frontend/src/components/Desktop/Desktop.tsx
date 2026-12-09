@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useMutePreference } from '../../hooks/useMutePreference.ts'
 import { useTemporaryFlag } from '../../hooks/useTemporaryFlag.ts'
 import { playQuack } from '../../sound/quack.ts'
 import a11y from '../../styles/a11y.module.css'
@@ -22,7 +23,7 @@ function Desktop() {
   const [openWindow, setOpenWindow] = useState<OpenWindow>(null)
   const closeWindow = () => setOpenWindow(null)
   const [quacking, quack] = useTemporaryFlag(QUACK_DURATION_MS)
-  const [muted, setMuted] = useState(false)
+  const [muted, toggleMute] = useMutePreference()
 
   function handleQuack() {
     if (!muted) {
@@ -73,7 +74,7 @@ function Desktop() {
         )}
         {quacking && <DuckFlock />}
       </main>
-      <Taskbar muted={muted} onToggleMute={() => setMuted((current) => !current)} />
+      <Taskbar muted={muted} onToggleMute={toggleMute} />
     </div>
   )
 }
