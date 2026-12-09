@@ -11,6 +11,9 @@
     "format:check": "prettier --check .",
     "test": "vitest",
     "coverage": "vitest run --coverage",
+    "typecheck": "tsc -b",
+    "check": "npm run lint && npm run format:check && npm run typecheck",
+    "verify": "npm run check && npm run coverage",
     "preview": "vite preview"
   },
   "dependencies": {

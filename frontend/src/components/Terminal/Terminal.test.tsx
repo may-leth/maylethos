@@ -1,8 +1,12 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { fetchProfile, type Profile } from '../../api/profile.ts'
 import Terminal from './Terminal.tsx'
 
+vi.mock('../../api/profile.ts')
+
 const PROMPT = 'C:\\Documents and Settings\\Mayleth>'
+const PROFILE: Profile = { name: 'Ada', role: 'Backend', stack: [] }
 
 function renderTerminal(onOpenContact = vi.fn()) {
   render(<Terminal onOpenContact={onOpenContact} />)
@@ -25,6 +29,10 @@ function press(input: HTMLInputElement, key: string) {
 const suggestions = () => within(screen.getByRole('group', { name: 'Sugerencias de comandos' }))
 
 describe('Terminal', () => {
+  afterEach(() => {
+    vi.resetAllMocks()
+  })
+
   it('shows_the_banner', () => {
     renderTerminal()
 
@@ -57,6 +65,45 @@ describe('Terminal', () => {
     run(input, 'cls')
 
     expect(screen.queryByText(/^Comandos:/)).not.toBeInTheDocument()
+  })
+
+  it('adds_the_api_response_below_the_request', async () => {
+    vi.mocked(fetchProfile).mockResolvedValue(PROFILE)
+    const input = renderTerminal()
+
+    run(input, 'whoami')
+
+    expect(screen.getByText('GET /api/me')).toBeInTheDocument()
+    expect(await screen.findByText('"name": "Ada",')).toBeInTheDocument()
+  })
+
+  it('shows_an_error_when_the_api_fails', async () => {
+    vi.mocked(fetchProfile).mockRejectedValue(new Error('API responded with 500'))
+    const input = renderTerminal()
+
+    run(input, 'whoami')
+
+    expect(
+      await screen.findByText('No se ha podido conectar con la API. Inténtalo en un rato.'),
+    ).toBeInTheDocument()
+  })
+
+  it('drops_a_late_response_after_clearing_the_screen', async () => {
+    let answer: (profile: Profile) => void = () => {}
+    vi.mocked(fetchProfile).mockReturnValue(
+      new Promise((resolve) => {
+        answer = resolve
+      }),
+    )
+    const input = renderTerminal()
+    run(input, 'whoami')
+    run(input, 'cls')
+    run(input, 'help')
+
+    await act(async () => answer(PROFILE))
+
+    expect(screen.getByText(`${PROMPT}help`)).toBeInTheDocument()
+    expect(screen.queryByText('"name": "Ada",')).not.toBeInTheDocument()
   })
 
   it('opens_the_contact_window_after_a_moment', async () => {

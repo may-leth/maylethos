@@ -1,6 +1,6 @@
 import { type KeyboardEvent, useId, useRef, useState } from 'react'
 import { useDelayedAction } from '../../hooks/useDelayedAction.ts'
-import { complete, runCommand, suggest } from './commands.ts'
+import { type CommandResult, complete, runCommand, suggest } from './commands.ts'
 import { useCommandHistory } from './useCommandHistory.ts'
 import styles from './Terminal.module.css'
 
@@ -8,6 +8,7 @@ const PROMPT = 'C:\\Documents and Settings\\Mayleth>'
 const MAX_ENTRIES = 12
 const MAX_SUGGESTIONS = 5
 const OPEN_CONTACT_DELAY_MS = 1000
+const API_ERROR = 'No se ha podido conectar con la API. Inténtalo en un rato.'
 
 type Entry = {
   id: number
@@ -39,16 +40,35 @@ function Terminal({ onOpenContact }: TerminalProps) {
     if (result.action === 'clear') {
       setEntries([])
     } else {
-      print(command, result.output)
+      print(command, result)
     }
     if (result.action === 'open-contact') {
       openContactSoon()
     }
   }
 
-  function print(command: string, output: string[]) {
-    const entry = { id: nextId.current++, command, output }
-    setEntries((previous) => [...previous, entry].slice(-MAX_ENTRIES))
+  function print(command: string, { output, load }: CommandResult) {
+    const id = nextId.current++
+    setEntries((previous) => [...previous, { id, command, output }].slice(-MAX_ENTRIES))
+    if (load) {
+      loadInto(id, load)
+    }
+  }
+
+  async function loadInto(id: number, load: () => Promise<string[]>) {
+    try {
+      append(id, await load())
+    } catch {
+      append(id, [API_ERROR])
+    }
+  }
+
+  function append(id: number, lines: string[]) {
+    setEntries((previous) =>
+      previous.map((entry) =>
+        entry.id === id ? { ...entry, output: [...entry.output, ...lines] } : entry,
+      ),
+    )
   }
 
   function textFor(event: KeyboardEvent<HTMLInputElement>): string | undefined {

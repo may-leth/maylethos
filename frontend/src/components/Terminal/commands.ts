@@ -1,6 +1,10 @@
+import { fetchProfile } from '../../api/profile.ts'
+import { fetchProjects } from '../../api/projects.ts'
+
 export type CommandResult = {
   output: string[]
   action?: 'clear' | 'open-contact'
+  load?: () => Promise<string[]>
 }
 
 export type CommandInfo = {
@@ -10,6 +14,8 @@ export type CommandInfo = {
 
 export const COMMANDS: CommandInfo[] = [
   { command: 'help', description: 'qué puedo hacer' },
+  { command: 'whoami', description: 'quién soy' },
+  { command: 'dir', description: 'mis proyectos' },
   { command: 'contacto', description: 'escríbeme' },
   { command: 'sudo contratar-mayleth', description: 'ya sabes' },
   { command: 'cls', description: 'limpiar pantalla' },
@@ -20,6 +26,12 @@ export function runCommand(input: string): CommandResult {
 
   if (command === 'help') {
     return { output: [`Comandos: ${COMMANDS.map(({ command }) => command).join(' · ')}`] }
+  }
+  if (command === 'whoami') {
+    return { output: ['GET /api/me'], load: whoami }
+  }
+  if (command === 'dir' || command === 'ls') {
+    return { output: ['GET /api/projects'], load: listProjects }
   }
   if (command === 'cls' || command === 'clear') {
     return { output: [], action: 'clear' }
@@ -55,4 +67,17 @@ export function suggest(input: string): CommandInfo[] {
 export function complete(input: string): string | undefined {
   const [match] = suggest(input)
   return input && match && match.command !== input ? match.command : undefined
+}
+
+async function whoami(): Promise<string[]> {
+  const profile = await fetchProfile()
+  return JSON.stringify(profile, null, 2).split('\n')
+}
+
+async function listProjects(): Promise<string[]> {
+  const projects = await fetchProjects()
+  return [
+    ...projects.map(({ slug }) => ` <DIR>  ${slug}`),
+    `        ${projects.length} directorios · 0 bugs (que sepamos)`,
+  ]
 }
