@@ -4,6 +4,7 @@ import { fetchProjects } from '../../api/projects.ts'
 import Desktop from './Desktop.tsx'
 
 vi.mock('../../api/projects.ts')
+vi.mock('../../sound/quack.ts')
 
 const TERMINAL = 'C:\\WINDOWS\\system32\\cmd.exe - ssh mayleth@portfolio'
 const PROMPT = 'C:\\Documents and Settings\\Mayleth>'
