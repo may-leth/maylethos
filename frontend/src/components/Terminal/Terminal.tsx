@@ -1,5 +1,7 @@
-import { type KeyboardEvent, useEffect, useEffectEvent, useId, useRef, useState } from 'react'
-import { runCommand, suggest } from './commands.ts'
+import { type KeyboardEvent, useId, useRef, useState } from 'react'
+import { useDelayedAction } from '../../hooks/useDelayedAction.ts'
+import { complete, runCommand, suggest } from './commands.ts'
+import { useCommandHistory } from './useCommandHistory.ts'
 import styles from './Terminal.module.css'
 
 const PROMPT = 'C:\\Documents and Settings\\Mayleth>'
@@ -20,28 +22,19 @@ type TerminalProps = {
 function Terminal({ onOpenContact }: TerminalProps) {
   const [entries, setEntries] = useState<Entry[]>([])
   const [input, setInput] = useState('')
-  const [history, setHistory] = useState<string[]>([])
-  const [historyIndex, setHistoryIndex] = useState<number | null>(null)
-  const [contactRequested, setContactRequested] = useState(false)
   const nextId = useRef(0)
   const inputId = useId()
   const suggestionsId = useId()
-  const openContact = useEffectEvent(onOpenContact)
-
-  useEffect(() => {
-    if (!contactRequested) {
-      return
-    }
-    const timeoutId = setTimeout(openContact, OPEN_CONTACT_DELAY_MS)
-    return () => clearTimeout(timeoutId)
-  }, [contactRequested])
+  const history = useCommandHistory()
+  const openContactSoon = useDelayedAction(onOpenContact, OPEN_CONTACT_DELAY_MS)
 
   function execute(raw: string) {
     const command = raw.trim()
     if (!command) {
       return
     }
-    remember(command)
+    history.add(command)
+    setInput('')
     const result = runCommand(command)
     if (result.action === 'clear') {
       setEntries([])
@@ -49,14 +42,8 @@ function Terminal({ onOpenContact }: TerminalProps) {
       print(command, result.output)
     }
     if (result.action === 'open-contact') {
-      setContactRequested(true)
+      openContactSoon()
     }
-  }
-
-  function remember(command: string) {
-    setHistory((previous) => [...previous, command])
-    setHistoryIndex(null)
-    setInput('')
   }
 
   function print(command: string, output: string[]) {
@@ -64,24 +51,24 @@ function Terminal({ onOpenContact }: TerminalProps) {
     setEntries((previous) => [...previous, entry].slice(-MAX_ENTRIES))
   }
 
-  function showHistory(index: number | null) {
-    setHistoryIndex(index)
-    setInput(index === null ? '' : history[index])
+  function textFor(event: KeyboardEvent<HTMLInputElement>): string | undefined {
+    switch (event.key) {
+      case 'ArrowUp':
+        return history.previous()
+      case 'ArrowDown':
+        return history.next()
+      case 'ArrowRight':
+        return event.currentTarget.selectionStart === input.length ? complete(input) : undefined
+      default:
+        return undefined
+    }
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-    if (event.key === 'ArrowUp' && history.length > 0) {
+    const text = textFor(event)
+    if (text !== undefined) {
       event.preventDefault()
-      showHistory(historyIndex === null ? history.length - 1 : Math.max(0, historyIndex - 1))
-    } else if (event.key === 'ArrowDown' && historyIndex !== null) {
-      event.preventDefault()
-      showHistory(historyIndex + 1 < history.length ? historyIndex + 1 : null)
-    } else if (event.key === 'ArrowRight' && event.currentTarget.selectionStart === input.length) {
-      const [match] = suggest(input)
-      if (input && match && match.command !== input) {
-        event.preventDefault()
-        setInput(match.command)
-      }
+      setInput(text)
     }
   }
 
@@ -124,7 +111,7 @@ function Terminal({ onOpenContact }: TerminalProps) {
             value={input}
             onChange={(event) => {
               setInput(event.target.value)
-              setHistoryIndex(null)
+              history.stopBrowsing()
             }}
             onKeyDown={handleKeyDown}
             autoComplete="off"

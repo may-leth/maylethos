@@ -51,3 +51,8 @@ export function suggest(input: string): CommandInfo[] {
   const query = input.trim().toLowerCase()
   return query ? COMMANDS.filter(({ command }) => command.startsWith(query)) : COMMANDS
 }
+
+export function complete(input: string): string | undefined {
+  const [match] = suggest(input)
+  return input && match && match.command !== input ? match.command : undefined
+}
