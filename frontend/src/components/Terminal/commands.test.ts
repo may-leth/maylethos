@@ -1,19 +1,27 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fetchProfile } from '../../api/profile.ts'
 import { fetchProjects } from '../../api/projects.ts'
-import { COMMANDS, complete, runCommand, suggest } from './commands.ts'
+import { COMMANDS, complete, FORTUNES, runCommand, suggest } from './commands.ts'
 
 vi.mock('../../api/profile.ts')
 vi.mock('../../api/projects.ts')
+
+const PROJECTS = [
+  { slug: 'document-heartbeat', title: 'Document Heartbeat', summary: '', stack: [] },
+  { slug: 'peephole', title: 'Peephole', summary: '', stack: [] },
+]
 
 describe('runCommand', () => {
   afterEach(() => {
     vi.resetAllMocks()
   })
 
-  it('lists_the_commands_on_help', () => {
+  it('lists_the_commands_on_help_with_a_hint', () => {
     expect(runCommand('help')).toEqual({
-      output: ['Comandos: help · whoami · dir · contacto · sudo contratar-mayleth · cls'],
+      output: [
+        'Comandos: help · whoami · dir · contacto · sudo contratar-mayleth · cls',
+        'Dicen que hay comandos secretos... prueba dir /a',
+      ],
     })
   })
 
@@ -39,10 +47,7 @@ describe('runCommand', () => {
   })
 
   it.each(['dir', 'ls'])('lists_the_projects_as_folders_with_%s', async (command) => {
-    vi.mocked(fetchProjects).mockResolvedValue([
-      { slug: 'document-heartbeat', title: 'Document Heartbeat', summary: '', stack: [] },
-      { slug: 'peephole', title: 'Peephole', summary: '', stack: [] },
-    ])
+    vi.mocked(fetchProjects).mockResolvedValue(PROJECTS)
 
     const result = runCommand(command)
 
@@ -51,6 +56,20 @@ describe('runCommand', () => {
       ' <DIR>  document-heartbeat',
       ' <DIR>  peephole',
       '        2 directorios · 0 bugs (que sepamos)',
+    ])
+  })
+
+  it.each(['dir /a', 'ls -a'])('reveals_the_hidden_files_with_%s', async (command) => {
+    vi.mocked(fetchProjects).mockResolvedValue(PROJECTS)
+
+    const result = runCommand(command)
+
+    expect(result.output).toEqual(['GET /api/projects'])
+    expect(await result.load!()).toEqual([
+      ' <DIR>  document-heartbeat',
+      ' <DIR>  peephole',
+      ' <OCULTO> cuac.exe',
+      ' <OCULTO> fortune.exe',
     ])
   })
 
@@ -75,16 +94,32 @@ describe('runCommand', () => {
     })
   })
 
+  it.each(['cuac', 'cuac.exe'])('quacks_with_%s', (command) => {
+    expect(runCommand(command)).toEqual({ output: ['¡CUAC!'], action: 'quack' })
+  })
+
+  it.each([
+    [0, FORTUNES[0]],
+    [0.5, FORTUNES[2]],
+    [0.99, FORTUNES[3]],
+  ])('tells_a_fortune_for_random_%s', (randomValue, fortune) => {
+    expect(runCommand('fortune', () => randomValue)).toEqual({ output: [fortune] })
+  })
+
+  it('tells_a_fortune_with_fortune_exe', () => {
+    expect(runCommand('fortune.exe', () => 0)).toEqual({ output: [FORTUNES[0]] })
+  })
+
   it('refuses_to_delete_anything', () => {
     expect(runCommand('rm -rf /')).toEqual({
       output: ['rm: buen intento. Este backend tiene backups.'],
     })
   })
 
-  it('reports_unknown_commands_as_typed', () => {
-    expect(runCommand(' Format C: ')).toEqual({
+  it.each([' Format C: ', 'constructor'])('reports_unknown_commands_as_typed_%j', (input) => {
+    expect(runCommand(input)).toEqual({
       output: [
-        "'Format C:' no se reconoce como un comando interno o externo,",
+        `'${input.trim()}' no se reconoce como un comando interno o externo,`,
         'programa o archivo por lotes ejecutable. Prueba con help.',
       ],
     })
@@ -98,6 +133,11 @@ describe('suggest', () => {
 
   it('suggests_the_commands_that_start_with_the_input', () => {
     expect(suggest('C').map(({ command }) => command)).toEqual(['contacto', 'cls'])
+  })
+
+  it('keeps_the_secret_commands_out_of_the_suggestions', () => {
+    expect(suggest('cu')).toEqual([])
+    expect(suggest('fortune')).toEqual([])
   })
 
   it('suggests_nothing_when_no_command_matches', () => {

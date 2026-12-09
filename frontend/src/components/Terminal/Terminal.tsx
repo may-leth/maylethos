@@ -18,9 +18,10 @@ type Entry = {
 
 type TerminalProps = {
   onOpenContact: () => void
+  onQuack: () => void
 }
 
-function Terminal({ onOpenContact }: TerminalProps) {
+function Terminal({ onOpenContact, onQuack }: TerminalProps) {
   const [entries, setEntries] = useState<Entry[]>([])
   const [input, setInput] = useState('')
   const nextId = useRef(0)
@@ -42,8 +43,14 @@ function Terminal({ onOpenContact }: TerminalProps) {
     } else {
       print(command, result)
     }
-    if (result.action === 'open-contact') {
+    runAction(result.action)
+  }
+
+  function runAction(action: CommandResult['action']) {
+    if (action === 'open-contact') {
       openContactSoon()
+    } else if (action === 'quack') {
+      onQuack()
     }
   }
 
