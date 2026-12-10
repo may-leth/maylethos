@@ -8,8 +8,8 @@ vi.mock('../../api/profile.ts')
 const PROMPT = 'C:\\Documents and Settings\\Mayleth>'
 const PROFILE: Profile = { name: 'Ada', role: 'Backend', stack: [] }
 
-function renderTerminal(onOpenContact = vi.fn(), onQuack = vi.fn()) {
-  render(<Terminal onOpenContact={onOpenContact} onQuack={onQuack} />)
+function renderTerminal(onOpenContact = vi.fn(), onQuack = vi.fn(), onOpenProject = vi.fn()) {
+  render(<Terminal onOpenContact={onOpenContact} onOpenProject={onOpenProject} onQuack={onQuack} />)
   return screen.getByLabelText<HTMLInputElement>(PROMPT)
 }
 
@@ -130,6 +130,20 @@ describe('Terminal', () => {
     await vi.advanceTimersByTimeAsync(1000)
 
     expect(onOpenContact).not.toHaveBeenCalled()
+    vi.useRealTimers()
+  })
+
+  it('opens_a_project_after_a_moment', async () => {
+    vi.useFakeTimers()
+    const onOpenProject = vi.fn()
+    const input = renderTerminal(vi.fn(), vi.fn(), onOpenProject)
+
+    run(input, 'open peephole')
+
+    expect(screen.getByText('Abriendo C:\\Proyectos\\peephole...')).toBeInTheDocument()
+    expect(onOpenProject).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(onOpenProject).toHaveBeenCalledWith('peephole')
     vi.useRealTimers()
   })
 

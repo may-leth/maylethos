@@ -27,10 +27,16 @@ function Desktop() {
   const [quacking, quack] = useTemporaryFlag(QUACK_DURATION_MS)
   const [muted, toggleMute] = useMutePreference()
   const [contactSubject, setContactSubject] = useState<string>()
+  const [projectSlug, setProjectSlug] = useState<string>()
 
   function openContact(subject?: string) {
     setContactSubject(subject)
     setOpenWindow('contact')
+  }
+
+  function openProjects(slug?: string) {
+    setProjectSlug(slug)
+    setOpenWindow('projects')
   }
 
   function quackOutLoud() {
@@ -49,7 +55,7 @@ function Desktop() {
       <main className={styles.workspace}>
         <h1 className={a11y.visuallyHidden}>MaylethOS XP</h1>
         <div className={styles.icons}>
-          <DesktopIcon label="Proyectos" onOpen={() => setOpenWindow('projects')}>
+          <DesktopIcon label="Proyectos" onOpen={() => openProjects()}>
             <FolderIcon />
           </DesktopIcon>
           <DesktopIcon label="Contacta conmigo" onOpen={() => openContact()}>
@@ -60,7 +66,7 @@ function Desktop() {
           </DesktopIcon>
         </div>
         <DuckHelper
-          onOpenProjects={() => setOpenWindow('projects')}
+          onOpenProjects={() => openProjects()}
           onOpenTerminal={() => setOpenWindow('terminal')}
           onOpenContact={() => openContact()}
           onTeach={() => openContact(DUCK_PHRASE_SUBJECT)}
@@ -69,7 +75,7 @@ function Desktop() {
         {openWindow === 'projects' && (
           <div className={styles.windowSlot}>
             <Window title="Proyectos" icon={<FolderIcon />} onClose={closeWindow}>
-              <ProjectExplorer />
+              <ProjectExplorer key={projectSlug} initialSlug={projectSlug} />
             </Window>
           </div>
         )}
@@ -87,7 +93,11 @@ function Desktop() {
               icon={<TerminalIcon />}
               onClose={closeWindow}
             >
-              <Terminal onOpenContact={() => openContact()} onQuack={handleQuack} />
+              <Terminal
+                onOpenContact={() => openContact()}
+                onOpenProject={openProjects}
+                onQuack={handleQuack}
+              />
             </Window>
           </div>
         )}
