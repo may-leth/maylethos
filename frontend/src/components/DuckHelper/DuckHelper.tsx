@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { pickJoke } from '../../content/jokes.ts'
+import { readStored, writeStored } from '../../storage/safeStorage.ts'
 import DuckIcon from '../Icons/DuckIcon.tsx'
 import styles from './DuckHelper.module.css'
 
@@ -16,6 +17,8 @@ type DuckHelperProps = {
   onQuack: () => void
 }
 
+const SEEN_KEY = 'maylethos:duck-seen'
+
 function DuckHelper({
   onOpenProjects,
   onOpenTerminal,
@@ -23,8 +26,12 @@ function DuckHelper({
   onTeach,
   onQuack,
 }: DuckHelperProps) {
-  const [open, setOpen] = useState(true)
+  const [open, setOpen] = useState(() => readStored(SEEN_KEY) === null)
   const [reply, setReply] = useState<Reply | null>(null)
+
+  useEffect(() => {
+    writeStored(SEEN_KEY, 'true')
+  }, [])
 
   function inform(text: string, openWindow: () => void) {
     setReply({ kind: 'info', text })
