@@ -20,14 +20,21 @@ describe('ContactForm', () => {
     vi.resetAllMocks()
   })
 
-  it('sends_the_message_and_reports_its_subject', async () => {
+  it('sends_the_message_and_reports_it', async () => {
     vi.mocked(sendContactMessage).mockResolvedValue({ status: 'sent' })
     const onSent = vi.fn()
     render(<ContactForm onSent={onSent} onDiscard={vi.fn()} />)
 
     fillAndSend()
 
-    await vi.waitFor(() => expect(onSent).toHaveBeenCalledWith('Hola'))
+    await vi.waitFor(() =>
+      expect(onSent).toHaveBeenCalledWith({
+        name: 'Ada',
+        email: 'ada@example.com',
+        subject: 'Hola',
+        message: 'Me ha encantado tu portfolio.',
+      }),
+    )
     expect(sendContactMessage).toHaveBeenCalledWith({
       name: 'Ada',
       email: 'ada@example.com',

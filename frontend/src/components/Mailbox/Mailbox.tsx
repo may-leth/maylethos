@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import ContactForm from '../ContactForm/ContactForm.tsx'
+import ContactForm, { type SentMessage } from '../ContactForm/ContactForm.tsx'
 import Emoticon from '../Emoticon/Emoticon.tsx'
 import EnvelopeIcon from '../Icons/EnvelopeIcon.tsx'
 import WelcomeMessage from './WelcomeMessage.tsx'
@@ -10,7 +10,7 @@ type View = 'inbox' | 'reading' | 'compose' | 'sent'
 function Mailbox() {
   const [view, setView] = useState<View>('inbox')
   const [welcomeRead, setWelcomeRead] = useState(false)
-  const [sentSubjects, setSentSubjects] = useState<string[]>([])
+  const [sentMessages, setSentMessages] = useState<SentMessage[]>([])
   const [justSent, setJustSent] = useState(false)
 
   function open(nextView: View) {
@@ -18,8 +18,11 @@ function Mailbox() {
     setView(nextView)
   }
 
-  function handleSent(subject: string) {
-    setSentSubjects((subjects) => [subject.trim() || '(sin asunto)', ...subjects])
+  function handleSent(message: SentMessage) {
+    setSentMessages((messages) => [
+      { ...message, subject: message.subject.trim() || '(sin asunto)' },
+      ...messages,
+    ])
     setJustSent(true)
     setView('sent')
   }
@@ -92,14 +95,14 @@ function Mailbox() {
             </p>
           )}
           {view === 'sent' &&
-            (sentSubjects.length === 0 ? (
+            (sentMessages.length === 0 ? (
               <p className={styles.empty}>Aún no has enviado ningún mensaje.</p>
             ) : (
               <ul className={styles.sentList}>
-                {sentSubjects.map((subject, index) => (
-                  <li key={sentSubjects.length - index} className={styles.sentItem}>
+                {sentMessages.map((message, index) => (
+                  <li key={sentMessages.length - index} className={styles.sentItem}>
                     <span className={styles.sender}>Para: Mayleth</span>
-                    <span className={styles.subject}>{subject}</span>
+                    <span className={styles.subject}>{message.subject}</span>
                     <span className={styles.delivered}>Enviado</span>
                   </li>
                 ))}
