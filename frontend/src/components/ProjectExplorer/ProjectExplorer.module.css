@@ -1,0 +1,62 @@
+.explorer {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem 0.5rem;
+  border-bottom: 1px solid #c9c3a8;
+  font-size: 0.8125rem;
+}
+
+.back {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border: 1px solid #b6ad92;
+  border-radius: 3px;
+  background: linear-gradient(to bottom, #fff 0%, #ece9d8 85%, #d6d0c0 100%);
+  font: inherit;
+  cursor: pointer;
+}
+
+.back svg {
+  width: 18px;
+  height: 18px;
+}
+
+.back:disabled {
+  color: #6d6d6d;
+  cursor: default;
+}
+
+.back:disabled svg {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+
+.back:focus-visible {
+  outline: 1px dotted #000;
+  outline-offset: -4px;
+}
+
+.addressLabel {
+  margin-left: 0.5rem;
+  color: #444;
+}
+
+.address {
+  flex: 1;
+  min-width: 12rem;
+  padding: 0.3125rem 0.5rem;
+  border: 1px solid #7f9db9;
+  background: #fff;
+  font: inherit;
+}

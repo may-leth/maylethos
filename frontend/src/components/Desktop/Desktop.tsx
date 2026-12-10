@@ -9,7 +9,7 @@ import EnvelopeIcon from '../Icons/EnvelopeIcon.tsx'
 import FolderIcon from '../Icons/FolderIcon.tsx'
 import TerminalIcon from '../Icons/TerminalIcon.tsx'
 import Mailbox from '../Mailbox/Mailbox.tsx'
-import ProjectList from '../ProjectList/ProjectList.tsx'
+import ProjectExplorer from '../ProjectExplorer/ProjectExplorer.tsx'
 import Taskbar from '../Taskbar/Taskbar.tsx'
 import Terminal from '../Terminal/Terminal.tsx'
 import Window from '../Window/Window.tsx'
@@ -69,7 +69,7 @@ function Desktop() {
         {openWindow === 'projects' && (
           <div className={styles.windowSlot}>
             <Window title="Proyectos" icon={<FolderIcon />} onClose={closeWindow}>
-              <ProjectList />
+              <ProjectExplorer />
             </Window>
           </div>
         )}
