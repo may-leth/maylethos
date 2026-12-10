@@ -1,5 +1,6 @@
 import { fetchProfile } from '../../api/profile.ts'
-import { fetchProjects } from '../../api/projects.ts'
+import { fetchProject, fetchProjects } from '../../api/projects.ts'
+import { ApiError } from '../../api/request.ts'
 import { pickJoke } from '../../content/jokes.ts'
 
 export type CommandResult = {
@@ -15,11 +16,13 @@ export type CommandInfo = {
 }
 
 type Handler = (random: () => number) => CommandResult
+type ProjectHandler = (slug: string) => CommandResult
 
 export const COMMANDS: CommandInfo[] = [
   { command: 'help', description: 'qué puedo hacer' },
   { command: 'whoami', description: 'quién soy' },
   { command: 'dir', description: 'mis proyectos' },
+  { command: 'type', description: 'resumen de un proyecto' },
   { command: 'open', description: 'abrir un proyecto' },
   { command: 'contacto', description: 'escríbeme' },
   { command: 'sudo contratar-mayleth', description: 'ya sabes' },
@@ -71,26 +74,19 @@ const HANDLERS = new Map<string, Handler>([
   ['fortune.exe', fortune],
 ])
 
-function usage(name: string): CommandResult {
-  return {
-    output: [
-      'La sintaxis del comando no es correcta.',
-      `Uso: ${name} <proyecto>. Escribe dir para ver los proyectos.`,
-    ],
-  }
-}
+const typeProject: ProjectHandler = (slug) => ({
+  output: [`GET /api/projects/${slug}`],
+  load: () => loadProjectSummary(slug),
+})
+const openProject: ProjectHandler = (slug) => ({
+  output: [`Abriendo C:\\Proyectos\\${slug}...`],
+  openProject: slug,
+})
 
-function openCommand(slug: string): CommandResult {
-  if (!slug) {
-    return usage('open')
-  }
-  if (!SLUG.test(slug)) {
-    return { output: [NOT_FOUND] }
-  }
-  return { output: [`Abriendo C:\\Proyectos\\${slug}...`], openProject: slug }
-}
-
-const PROJECT_COMMANDS = new Map<string, (slug: string) => CommandResult>([['open', openCommand]])
+const PROJECT_HANDLERS = new Map<string, ProjectHandler>([
+  ['type', typeProject],
+  ['open', openProject],
+])
 
 export function runCommand(input: string, random: () => number = Math.random): CommandResult {
   const command = input.trim().toLowerCase()
@@ -102,9 +98,9 @@ export function runCommand(input: string, random: () => number = Math.random): C
     return { output: ['rm: buen intento. Este backend tiene backups.'] }
   }
   const [name, ...rest] = command.split(/\s+/)
-  const projectCommand = PROJECT_COMMANDS.get(name)
-  if (projectCommand) {
-    return projectCommand(rest.join(' '))
+  const projectHandler = PROJECT_HANDLERS.get(name)
+  if (projectHandler) {
+    return runProjectCommand(name, rest.join(' '), projectHandler)
   }
   return {
     output: [
@@ -124,6 +120,21 @@ export function complete(input: string): string | undefined {
   return input && match && match.command !== input ? match.command : undefined
 }
 
+function runProjectCommand(name: string, slug: string, handler: ProjectHandler): CommandResult {
+  if (!slug) {
+    return {
+      output: [
+        'La sintaxis del comando no es correcta.',
+        `Uso: ${name} <proyecto>. Escribe dir para ver los proyectos.`,
+      ],
+    }
+  }
+  if (!SLUG.test(slug)) {
+    return { output: [NOT_FOUND] }
+  }
+  return handler(slug)
+}
+
 async function loadProfile(): Promise<string[]> {
   const profile = await fetchProfile()
   return JSON.stringify(profile, null, 2).split('\n')
@@ -141,4 +152,21 @@ async function loadProjects(): Promise<string[]> {
 
 async function loadAllFiles(): Promise<string[]> {
   return [...(await loadProjectFolders()), ...HIDDEN_FILES]
+}
+
+async function loadProjectSummary(slug: string): Promise<string[]> {
+  try {
+    const project = await fetchProject(slug)
+    return [
+      project.title,
+      project.summary,
+      `Stack: ${project.stack.join(', ')}`,
+      `Para ver la ficha completa: open ${slug}`,
+    ]
+  } catch (error) {
+    if (error instanceof ApiError && error.response.status === 404) {
+      return [NOT_FOUND]
+    }
+    throw error
+  }
 }

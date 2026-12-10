@@ -20,7 +20,7 @@ describe('runCommand', () => {
   it('lists_the_commands_on_help_with_a_hint', () => {
     expect(runCommand('help')).toEqual({
       output: [
-        'Comandos: help · whoami · dir · open · contacto · sudo contratar-mayleth · cls',
+        'Comandos: help · whoami · dir · type · open · contacto · sudo contratar-mayleth · cls',
         'Dicen que hay comandos secretos... prueba dir /a',
       ],
     })
