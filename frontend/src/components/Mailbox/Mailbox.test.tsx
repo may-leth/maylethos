@@ -90,6 +90,7 @@ describe('Mailbox', () => {
 
     expect(screen.getByRole('button', { name: WELCOME })).toBeInTheDocument()
   })
+
   it('shows_an_empty_sent_folder', () => {
     render(<Mailbox />)
 
@@ -132,5 +133,38 @@ describe('Mailbox', () => {
 
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
     expect(screen.getByText('Una oferta')).toBeInTheDocument()
+  })
+
+  it('opens_a_sent_message', async () => {
+    vi.mocked(sendContactMessage).mockResolvedValue({ status: 'sent' })
+    render(<Mailbox />)
+    sendMessage('Una oferta')
+    await screen.findByRole('status')
+
+    fireEvent.click(screen.getByRole('button', { name: /Una oferta/ }))
+
+    const message = screen.getByRole('article')
+    expect(within(message).getByRole('heading', { name: 'Asunto: Una oferta' })).toBeInTheDocument()
+    expect(message).toHaveTextContent('De: Ada <ada@example.com>')
+    expect(message).toHaveTextContent('Para: Mayleth')
+    expect(message).toHaveTextContent('Me ha encantado tu portfolio.')
+    expect(folders().getByRole('button', { name: 'Enviados' })).toHaveAttribute(
+      'aria-current',
+      'true',
+    )
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+
+  it('goes_back_to_the_sent_list_from_a_message', async () => {
+    vi.mocked(sendContactMessage).mockResolvedValue({ status: 'sent' })
+    render(<Mailbox />)
+    sendMessage('Una oferta')
+    await screen.findByRole('status')
+    fireEvent.click(screen.getByRole('button', { name: /Una oferta/ }))
+
+    fireEvent.click(folders().getByRole('button', { name: 'Enviados' }))
+
+    expect(screen.queryByRole('article')).not.toBeInTheDocument()
+    expect(screen.getByRole('listitem')).toHaveTextContent('Una oferta')
   })
 })
