@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fetchProfile } from '../../api/profile.ts'
-import { fetchProjects } from '../../api/projects.ts'
+import { fetchProject, fetchProjects, type ProjectDetail } from '../../api/projects.ts'
+import { ApiError } from '../../api/request.ts'
 import { JOKES } from '../../content/jokes.ts'
 import { COMMANDS, complete, runCommand, suggest } from './commands.ts'
 
@@ -11,6 +12,18 @@ const PROJECTS = [
   { slug: 'document-heartbeat', title: 'Document Heartbeat', summary: '', stack: [] },
   { slug: 'peephole', title: 'Peephole', summary: '', stack: [] },
 ]
+
+const DETAIL: ProjectDetail = {
+  slug: 'document-heartbeat',
+  title: 'Document Heartbeat',
+  summary: 'Busca dentro de tus documentos.',
+  stack: ['Java 21', 'Elasticsearch'],
+  problem: '',
+  decisions: [],
+  outcome: '',
+  repositoryUrl: 'https://github.com/may-leth/doc-heartbeat',
+  videos: [],
+}
 
 describe('runCommand', () => {
   afterEach(() => {
@@ -109,6 +122,68 @@ describe('runCommand', () => {
 
   it('tells_a_fortune_with_fortune_exe', () => {
     expect(runCommand('fortune.exe', () => 0)).toEqual({ output: [JOKES[0]] })
+  })
+
+  it('shows_a_project_summary_with_type', async () => {
+    vi.mocked(fetchProject).mockResolvedValue(DETAIL)
+
+    const result = runCommand('type document-heartbeat')
+
+    expect(result.output).toEqual(['GET /api/projects/document-heartbeat'])
+    expect(await result.load!()).toEqual([
+      'Document Heartbeat',
+      'Busca dentro de tus documentos.',
+      'Stack: Java 21, Elasticsearch',
+      'Para ver la ficha completa: open document-heartbeat',
+    ])
+    expect(fetchProject).toHaveBeenCalledWith('document-heartbeat')
+  })
+
+  it('reports_an_unknown_project_with_type', async () => {
+    vi.mocked(fetchProject).mockRejectedValue(new ApiError(new Response(null, { status: 404 })))
+
+    const result = runCommand('type no-existe')
+
+    expect(await result.load!()).toEqual(['El sistema no puede encontrar el archivo especificado.'])
+  })
+
+  it('lets_other_api_errors_reach_the_terminal_with_type', async () => {
+    const error = new ApiError(new Response(null, { status: 500 }))
+    vi.mocked(fetchProject).mockRejectedValue(error)
+
+    const result = runCommand('type document-heartbeat')
+
+    await expect(result.load!()).rejects.toBe(error)
+  })
+
+  it('opens_a_project_with_open', () => {
+    expect(runCommand('open document-heartbeat')).toEqual({
+      output: ['Abriendo C:\\Proyectos\\document-heartbeat...'],
+      openProject: 'document-heartbeat',
+    })
+  })
+
+  it.each(['type', 'open'])('explains_how_to_use_%s_without_a_project', (command) => {
+    expect(runCommand(`  ${command}  `)).toEqual({
+      output: [
+        'La sintaxis del comando no es correcta.',
+        `Uso: ${command} <proyecto>. Escribe dir para ver los proyectos.`,
+      ],
+    })
+  })
+
+  it.each(['type ../../etc', 'open Peephole!', 'type document heartbeat'])(
+    'rejects_names_that_are_not_projects_with_%j',
+    (input) => {
+      expect(runCommand(input)).toEqual({
+        output: ['El sistema no puede encontrar el archivo especificado.'],
+      })
+      expect(fetchProject).not.toHaveBeenCalled()
+    },
+  )
+
+  it('ignores_extra_spaces_and_case_in_project_commands', () => {
+    expect(runCommand('OPEN    Document-Heartbeat').openProject).toBe('document-heartbeat')
   })
 
   it('refuses_to_delete_anything', () => {

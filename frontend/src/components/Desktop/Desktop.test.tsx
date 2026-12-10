@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { fetchProjects } from '../../api/projects.ts'
+import { fetchProject, fetchProjects } from '../../api/projects.ts'
 import { playQuack } from '../../sound/quack.ts'
 import Desktop from './Desktop.tsx'
 
@@ -214,5 +214,34 @@ describe('Desktop', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Patito ayudante' }))
 
     expect(playQuack).not.toHaveBeenCalled()
+  })
+
+  it('opens_a_project_sheet_from_the_terminal', async () => {
+    vi.useFakeTimers()
+    vi.mocked(fetchProjects).mockReturnValue(new Promise(() => {}))
+    vi.mocked(fetchProject).mockReturnValue(new Promise(() => {}))
+    render(<Desktop />)
+    runInTerminal('open peephole')
+
+    await act(() => vi.advanceTimersByTimeAsync(1000))
+
+    expect(screen.getByRole('region', { name: 'Proyectos' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Dirección')).toHaveValue('C:\\Proyectos\\peephole')
+    expect(fetchProject).toHaveBeenCalledWith('peephole', expect.any(AbortSignal))
+    vi.useRealTimers()
+  })
+
+  it('opens_the_project_list_from_its_icon_after_opening_a_project', async () => {
+    vi.useFakeTimers()
+    vi.mocked(fetchProjects).mockReturnValue(new Promise(() => {}))
+    vi.mocked(fetchProject).mockReturnValue(new Promise(() => {}))
+    render(<Desktop />)
+    runInTerminal('open peephole')
+    await act(() => vi.advanceTimersByTimeAsync(1000))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Proyectos' }))
+
+    expect(screen.getByLabelText('Dirección')).toHaveValue('C:\\Proyectos\\')
+    vi.useRealTimers()
   })
 })
