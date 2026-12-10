@@ -166,4 +166,53 @@ describe('Desktop', () => {
 
     expect(screen.getByRole('button', { name: 'Activar sonido' })).toBeInTheDocument()
   })
+
+  it.each([
+    ['Ver sus proyectos', 'Proyectos'],
+    ['Abrir la terminal', TERMINAL],
+    ['Escribirle', 'Contacta conmigo'],
+  ])('opens_a_window_from_the_duck_with_%s', (option, windowName) => {
+    vi.mocked(fetchProjects).mockReturnValue(new Promise(() => {}))
+    render(<Desktop />)
+
+    fireEvent.click(screen.getByRole('button', { name: option }))
+
+    expect(screen.getByRole('region', { name: windowName })).toBeInTheDocument()
+  })
+
+  it('lets_visitors_teach_the_duck_a_phrase', () => {
+    render(<Desktop />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Enséñame una frase' }))
+
+    expect(screen.getByRole('form', { name: 'Nuevo mensaje para Mayleth' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Asunto:')).toHaveValue('Frase para el pato')
+  })
+
+  it('opens_the_inbox_from_its_icon_after_teaching_the_duck', () => {
+    render(<Desktop />)
+    fireEvent.click(screen.getByRole('button', { name: 'Enséñame una frase' }))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Contacta conmigo' }))
+
+    expect(screen.queryByRole('form')).not.toBeInTheDocument()
+  })
+
+  it('quacks_without_ducks_when_clicking_the_duck', () => {
+    render(<Desktop />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Patito ayudante' }))
+
+    expect(playQuack).toHaveBeenCalledOnce()
+    expect(screen.queryByTestId('duck-flock')).not.toBeInTheDocument()
+  })
+
+  it('keeps_the_duck_quiet_when_muted', () => {
+    render(<Desktop />)
+    fireEvent.click(screen.getByRole('button', { name: 'Silenciar sonido' }))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Patito ayudante' }))
+
+    expect(playQuack).not.toHaveBeenCalled()
+  })
 })
