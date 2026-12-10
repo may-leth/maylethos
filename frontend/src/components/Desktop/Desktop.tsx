@@ -4,6 +4,7 @@ import { useTemporaryFlag } from '../../hooks/useTemporaryFlag.ts'
 import { playQuack } from '../../sound/quack.ts'
 import a11y from '../../styles/a11y.module.css'
 import DuckFlock from '../DuckFlock/DuckFlock.tsx'
+import DuckHelper from '../DuckHelper/DuckHelper.tsx'
 import EnvelopeIcon from '../Icons/EnvelopeIcon.tsx'
 import FolderIcon from '../Icons/FolderIcon.tsx'
 import TerminalIcon from '../Icons/TerminalIcon.tsx'
@@ -18,17 +19,28 @@ import styles from './Desktop.module.css'
 type OpenWindow = 'projects' | 'contact' | 'terminal' | null
 
 const QUACK_DURATION_MS = 3200
+const DUCK_PHRASE_SUBJECT = 'Frase para el pato'
 
 function Desktop() {
   const [openWindow, setOpenWindow] = useState<OpenWindow>(null)
   const closeWindow = () => setOpenWindow(null)
   const [quacking, quack] = useTemporaryFlag(QUACK_DURATION_MS)
   const [muted, toggleMute] = useMutePreference()
+  const [contactSubject, setContactSubject] = useState<string>()
 
-  function handleQuack() {
+  function openContact(subject?: string) {
+    setContactSubject(subject)
+    setOpenWindow('contact')
+  }
+
+  function quackOutLoud() {
     if (!muted) {
       playQuack()
     }
+  }
+
+  function handleQuack() {
+    quackOutLoud()
     quack()
   }
 
@@ -40,13 +52,20 @@ function Desktop() {
           <DesktopIcon label="Proyectos" onOpen={() => setOpenWindow('projects')}>
             <FolderIcon />
           </DesktopIcon>
-          <DesktopIcon label="Contacta conmigo" onOpen={() => setOpenWindow('contact')}>
+          <DesktopIcon label="Contacta conmigo" onOpen={() => openContact()}>
             <EnvelopeIcon />
           </DesktopIcon>
           <DesktopIcon label="Símbolo del sistema" onOpen={() => setOpenWindow('terminal')}>
             <TerminalIcon />
           </DesktopIcon>
         </div>
+        <DuckHelper
+          onOpenProjects={() => setOpenWindow('projects')}
+          onOpenTerminal={() => setOpenWindow('terminal')}
+          onOpenContact={() => openContact()}
+          onTeach={() => openContact(DUCK_PHRASE_SUBJECT)}
+          onQuack={quackOutLoud}
+        />
         {openWindow === 'projects' && (
           <div className={styles.windowSlot}>
             <Window title="Proyectos" icon={<FolderIcon />} onClose={closeWindow}>
@@ -57,7 +76,7 @@ function Desktop() {
         {openWindow === 'contact' && (
           <div className={`${styles.windowSlot} ${styles.wide}`}>
             <Window title="Contacta conmigo" icon={<EnvelopeIcon />} onClose={closeWindow}>
-              <Mailbox />
+              <Mailbox key={contactSubject} draftSubject={contactSubject} />
             </Window>
           </div>
         )}
@@ -68,7 +87,7 @@ function Desktop() {
               icon={<TerminalIcon />}
               onClose={closeWindow}
             >
-              <Terminal onOpenContact={() => setOpenWindow('contact')} onQuack={handleQuack} />
+              <Terminal onOpenContact={() => openContact()} onQuack={handleQuack} />
             </Window>
           </div>
         )}

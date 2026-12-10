@@ -17,11 +17,12 @@ export type SentMessage = {
 }
 
 type ContactFormProps = {
+  defaultSubject?: string
   onSent: (message: SentMessage) => void
   onDiscard: () => void
 }
 
-function ContactForm({ onSent, onDiscard }: ContactFormProps) {
+function ContactForm({ defaultSubject, onSent, onDiscard }: ContactFormProps) {
   const [state, setState] = useState<State>({ status: 'idle' })
   const id = useId()
 
@@ -79,7 +80,13 @@ function ContactForm({ onSent, onDiscard }: ContactFormProps) {
           placeholder="tu email"
         />
         <label htmlFor={`${id}-subject`}>Asunto:</label>
-        <input id={`${id}-subject`} className={styles.input} name="subject" maxLength={150} />
+        <input
+          id={`${id}-subject`}
+          className={styles.input}
+          name="subject"
+          maxLength={150}
+          defaultValue={defaultSubject}
+        />
       </div>
       <label htmlFor={`${id}-message`} className={a11y.visuallyHidden}>
         Mensaje

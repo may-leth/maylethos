@@ -8,8 +8,12 @@ import styles from './Mailbox.module.css'
 
 type View = 'inbox' | 'reading' | 'compose' | 'sent' | SentMessage
 
-function Mailbox() {
-  const [view, setView] = useState<View>('inbox')
+type MailboxProps = {
+  draftSubject?: string
+}
+
+function Mailbox({ draftSubject }: MailboxProps) {
+  const [view, setView] = useState<View>(draftSubject === undefined ? 'inbox' : 'compose')
   const [welcomeRead, setWelcomeRead] = useState(false)
   const [sentMessages, setSentMessages] = useState<SentMessage[]>([])
   const [justSent, setJustSent] = useState(false)
@@ -89,7 +93,11 @@ function Mailbox() {
           {view === 'reading' && <WelcomeMessage />}
           {typeof view === 'object' && <SentMessageView message={view} />}
           {view === 'compose' && (
-            <ContactForm onSent={handleSent} onDiscard={() => open('inbox')} />
+            <ContactForm
+              defaultSubject={draftSubject}
+              onSent={handleSent}
+              onDiscard={() => open('inbox')}
+            />
           )}
           {view === 'sent' && justSent && (
             <p role="status" className={styles.notice}>
