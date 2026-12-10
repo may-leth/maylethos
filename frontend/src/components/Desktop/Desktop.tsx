@@ -4,6 +4,7 @@ import { useTemporaryFlag } from '../../hooks/useTemporaryFlag.ts'
 import { playQuack } from '../../sound/quack.ts'
 import a11y from '../../styles/a11y.module.css'
 import DuckFlock from '../DuckFlock/DuckFlock.tsx'
+import DuckHelper from '../DuckHelper/DuckHelper.tsx'
 import EnvelopeIcon from '../Icons/EnvelopeIcon.tsx'
 import FolderIcon from '../Icons/FolderIcon.tsx'
 import TerminalIcon from '../Icons/TerminalIcon.tsx'
@@ -25,10 +26,14 @@ function Desktop() {
   const [quacking, quack] = useTemporaryFlag(QUACK_DURATION_MS)
   const [muted, toggleMute] = useMutePreference()
 
-  function handleQuack() {
+  function quackOutLoud() {
     if (!muted) {
       playQuack()
     }
+  }
+
+  function handleQuack() {
+    quackOutLoud()
     quack()
   }
 
@@ -47,6 +52,12 @@ function Desktop() {
             <TerminalIcon />
           </DesktopIcon>
         </div>
+        <DuckHelper
+          onOpenProjects={() => setOpenWindow('projects')}
+          onOpenTerminal={() => setOpenWindow('terminal')}
+          onOpenContact={() => setOpenWindow('contact')}
+          onQuack={quackOutLoud}
+        />
         {openWindow === 'projects' && (
           <div className={styles.windowSlot}>
             <Window title="Proyectos" icon={<FolderIcon />} onClose={closeWindow}>
