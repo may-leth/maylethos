@@ -150,15 +150,25 @@
   list-style: none;
 }
 
+.delivered {
+  color: #1f5e0e;
+}
+
 .sentItem {
   display: flex;
   align-items: center;
   gap: 0.75rem;
+  width: 100%;
   min-height: 44px;
   padding: 0.5rem 0.75rem;
   border: 1px solid #ddd;
+  background: #fff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
-.delivered {
-  color: #1f5e0e;
+.sentItem:focus-visible {
+  outline: 1px dotted #000;
+  outline-offset: -4px;
 }

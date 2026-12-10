@@ -23,3 +23,8 @@
   font-size: inherit;
   font-weight: normal;
 }
+
+.body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
