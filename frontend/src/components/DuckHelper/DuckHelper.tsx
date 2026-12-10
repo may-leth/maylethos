@@ -12,10 +12,17 @@ type DuckHelperProps = {
   onOpenProjects: () => void
   onOpenTerminal: () => void
   onOpenContact: () => void
+  onTeach: () => void
   onQuack: () => void
 }
 
-function DuckHelper({ onOpenProjects, onOpenTerminal, onOpenContact, onQuack }: DuckHelperProps) {
+function DuckHelper({
+  onOpenProjects,
+  onOpenTerminal,
+  onOpenContact,
+  onTeach,
+  onQuack,
+}: DuckHelperProps) {
   const [open, setOpen] = useState(true)
   const [reply, setReply] = useState<Reply | null>(null)
 
@@ -56,6 +63,11 @@ function DuckHelper({ onOpenProjects, onOpenTerminal, onOpenContact, onQuack }: 
         ),
     },
     { label: 'Cuéntame algo', run: tellJoke },
+    {
+      label: 'Enséñame una frase',
+      run: () =>
+        inform('¡Cuac! Escríbela y se la paso a Mayleth. Si le gusta, la aprendo.', onTeach),
+    },
     {
       label: 'Ahora no',
       run: () =>
