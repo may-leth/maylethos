@@ -2,10 +2,11 @@ import { useState } from 'react'
 import ContactForm, { type SentMessage } from '../ContactForm/ContactForm.tsx'
 import Emoticon from '../Emoticon/Emoticon.tsx'
 import EnvelopeIcon from '../Icons/EnvelopeIcon.tsx'
+import SentMessageView from './SentMessageView.tsx'
 import WelcomeMessage from './WelcomeMessage.tsx'
 import styles from './Mailbox.module.css'
 
-type View = 'inbox' | 'reading' | 'compose' | 'sent'
+type View = 'inbox' | 'reading' | 'compose' | 'sent' | SentMessage
 
 function Mailbox() {
   const [view, setView] = useState<View>('inbox')
@@ -62,7 +63,7 @@ function Mailbox() {
           <button
             type="button"
             className={styles.folder}
-            aria-current={view === 'sent'}
+            aria-current={view === 'sent' || typeof view === 'object'}
             onClick={() => open('sent')}
           >
             Enviados
@@ -86,6 +87,7 @@ function Mailbox() {
             </button>
           )}
           {view === 'reading' && <WelcomeMessage />}
+          {typeof view === 'object' && <SentMessageView message={view} />}
           {view === 'compose' && (
             <ContactForm onSent={handleSent} onDiscard={() => open('inbox')} />
           )}
@@ -100,10 +102,12 @@ function Mailbox() {
             ) : (
               <ul className={styles.sentList}>
                 {sentMessages.map((message, index) => (
-                  <li key={sentMessages.length - index} className={styles.sentItem}>
-                    <span className={styles.sender}>Para: Mayleth</span>
-                    <span className={styles.subject}>{message.subject}</span>
-                    <span className={styles.delivered}>Enviado</span>
+                  <li key={sentMessages.length - index}>
+                    <button type="button" className={styles.sentItem} onClick={() => open(message)}>
+                      <span className={styles.sender}>Para: Mayleth</span>
+                      <span className={styles.subject}>{message.subject}</span>
+                      <span className={styles.delivered}>Enviado</span>
+                    </button>
                   </li>
                 ))}
               </ul>
