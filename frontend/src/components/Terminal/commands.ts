@@ -1,5 +1,6 @@
 import { fetchProfile } from '../../api/profile.ts'
 import { fetchProjects } from '../../api/projects.ts'
+import { pickJoke } from '../../content/jokes.ts'
 
 export type CommandResult = {
   output: string[]
@@ -21,13 +22,6 @@ export const COMMANDS: CommandInfo[] = [
   { command: 'contacto', description: 'escríbeme' },
   { command: 'sudo contratar-mayleth', description: 'ya sabes' },
   { command: 'cls', description: 'limpiar pantalla' },
-]
-
-export const FORTUNES = [
-  'Funciona en mi máquina (y en Render).',
-  'Arrancado en 43,8 s gracias a CDS.',
-  'Ningún deploy se hizo en viernes.',
-  'Compilado sin warnings (por fin).',
 ]
 
 const HIDDEN_FILES = [' <OCULTO> cuac.exe', ' <OCULTO> fortune.exe']
@@ -54,9 +48,7 @@ const hire: Handler = () => ({
   action: 'open-contact',
 })
 const quack: Handler = () => ({ output: ['¡CUAC!'], action: 'quack' })
-const fortune: Handler = (random) => ({
-  output: [FORTUNES[Math.floor(random() * FORTUNES.length)]],
-})
+const fortune: Handler = (random) => ({ output: [pickJoke(random)] })
 
 const HANDLERS = new Map<string, Handler>([
   ['help', help],

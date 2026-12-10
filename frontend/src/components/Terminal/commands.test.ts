@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fetchProfile } from '../../api/profile.ts'
 import { fetchProjects } from '../../api/projects.ts'
-import { COMMANDS, complete, FORTUNES, runCommand, suggest } from './commands.ts'
+import { JOKES } from '../../content/jokes.ts'
+import { COMMANDS, complete, runCommand, suggest } from './commands.ts'
 
 vi.mock('../../api/profile.ts')
 vi.mock('../../api/projects.ts')
@@ -99,15 +100,15 @@ describe('runCommand', () => {
   })
 
   it.each([
-    [0, FORTUNES[0]],
-    [0.5, FORTUNES[2]],
-    [0.99, FORTUNES[3]],
-  ])('tells_a_fortune_for_random_%s', (randomValue, fortune) => {
-    expect(runCommand('fortune', () => randomValue)).toEqual({ output: [fortune] })
+    [0, JOKES[0]],
+    [0.5, JOKES[7]],
+    [0.99, JOKES[13]],
+  ])('tells_a_fortune_for_random_%s', (randomValue, joke) => {
+    expect(runCommand('fortune', () => randomValue)).toEqual({ output: [joke] })
   })
 
   it('tells_a_fortune_with_fortune_exe', () => {
-    expect(runCommand('fortune.exe', () => 0)).toEqual({ output: [FORTUNES[0]] })
+    expect(runCommand('fortune.exe', () => 0)).toEqual({ output: [JOKES[0]] })
   })
 
   it('refuses_to_delete_anything', () => {
