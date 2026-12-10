@@ -9,8 +9,15 @@ type State =
   | { status: 'rate-limited'; retryAfterMinutes: number }
   | { status: 'error' }
 
+export type SentMessage = {
+  name: string
+  email: string
+  subject: string
+  message: string
+}
+
 type ContactFormProps = {
-  onSent: (subject: string) => void
+  onSent: (message: SentMessage) => void
   onDiscard: () => void
 }
 
@@ -24,15 +31,15 @@ function ContactForm({ onSent, onDiscard }: ContactFormProps) {
     const field = (name: string) => String(form.get(name))
     setState({ status: 'sending' })
     try {
-      const result = await sendContactMessage({
+      const message = {
         name: field('name'),
         email: field('email'),
         subject: field('subject'),
         message: field('message'),
-        website: field('website'),
-      })
+      }
+      const result = await sendContactMessage({ ...message, website: field('website') })
       if (result.status === 'sent') {
-        onSent(field('subject'))
+        onSent(message)
       } else {
         setState({
           status: 'rate-limited',

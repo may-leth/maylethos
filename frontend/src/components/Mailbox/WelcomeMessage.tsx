@@ -1,5 +1,5 @@
 import Emoticon from '../Emoticon/Emoticon.tsx'
-import styles from './WelcomeMessage.module.css'
+import styles from './Message.module.css'
 
 function WelcomeMessage() {
   return (
