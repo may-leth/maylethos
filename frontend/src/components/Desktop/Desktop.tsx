@@ -93,7 +93,11 @@ function Desktop() {
               icon={<TerminalIcon />}
               onClose={closeWindow}
             >
-              <Terminal onOpenContact={() => openContact()} onQuack={handleQuack} />
+              <Terminal
+                onOpenContact={() => openContact()}
+                onOpenProject={openProjects}
+                onQuack={handleQuack}
+              />
             </Window>
           </div>
         )}

@@ -9,7 +9,7 @@ const PROMPT = 'C:\\Documents and Settings\\Mayleth>'
 const PROFILE: Profile = { name: 'Ada', role: 'Backend', stack: [] }
 
 function renderTerminal(onOpenContact = vi.fn(), onQuack = vi.fn()) {
-  render(<Terminal onOpenContact={onOpenContact} onQuack={onQuack} />)
+  render(<Terminal onOpenContact={onOpenContact} onOpenProject={vi.fn()} onQuack={onQuack} />)
   return screen.getByLabelText<HTMLInputElement>(PROMPT)
 }
 

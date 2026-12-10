@@ -6,6 +6,7 @@ export type CommandResult = {
   output: string[]
   action?: 'clear' | 'open-contact' | 'quack'
   load?: () => Promise<string[]>
+  openProject?: string
 }
 
 export type CommandInfo = {
@@ -19,12 +20,15 @@ export const COMMANDS: CommandInfo[] = [
   { command: 'help', description: 'qué puedo hacer' },
   { command: 'whoami', description: 'quién soy' },
   { command: 'dir', description: 'mis proyectos' },
+  { command: 'open', description: 'abrir un proyecto' },
   { command: 'contacto', description: 'escríbeme' },
   { command: 'sudo contratar-mayleth', description: 'ya sabes' },
   { command: 'cls', description: 'limpiar pantalla' },
 ]
 
 const HIDDEN_FILES = [' <OCULTO> cuac.exe', ' <OCULTO> fortune.exe']
+const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/
+const NOT_FOUND = 'El sistema no puede encontrar el archivo especificado.'
 
 const help: Handler = () => ({
   output: [
@@ -67,6 +71,27 @@ const HANDLERS = new Map<string, Handler>([
   ['fortune.exe', fortune],
 ])
 
+function usage(name: string): CommandResult {
+  return {
+    output: [
+      'La sintaxis del comando no es correcta.',
+      `Uso: ${name} <proyecto>. Escribe dir para ver los proyectos.`,
+    ],
+  }
+}
+
+function openCommand(slug: string): CommandResult {
+  if (!slug) {
+    return usage('open')
+  }
+  if (!SLUG.test(slug)) {
+    return { output: [NOT_FOUND] }
+  }
+  return { output: [`Abriendo C:\\Proyectos\\${slug}...`], openProject: slug }
+}
+
+const PROJECT_COMMANDS = new Map<string, (slug: string) => CommandResult>([['open', openCommand]])
+
 export function runCommand(input: string, random: () => number = Math.random): CommandResult {
   const command = input.trim().toLowerCase()
   const handler = HANDLERS.get(command)
@@ -75,6 +100,11 @@ export function runCommand(input: string, random: () => number = Math.random): C
   }
   if (command.startsWith('rm ')) {
     return { output: ['rm: buen intento. Este backend tiene backups.'] }
+  }
+  const [name, ...rest] = command.split(/\s+/)
+  const projectCommand = PROJECT_COMMANDS.get(name)
+  if (projectCommand) {
+    return projectCommand(rest.join(' '))
   }
   return {
     output: [
