@@ -3,9 +3,13 @@ import ProjectList from '../ProjectList/ProjectList.tsx'
 import ProjectSheet from '../ProjectSheet/ProjectSheet.tsx'
 import styles from './ProjectExplorer.module.css'
 
-function ProjectExplorer() {
-  const [slug, setSlug] = useState<string | null>(null)
-  const lastOpened = useRef<string | null>(null)
+type ProjectExplorerProps = {
+  initialSlug?: string
+}
+
+function ProjectExplorer({ initialSlug }: ProjectExplorerProps) {
+  const [slug, setSlug] = useState<string | null>(initialSlug ?? null)
+  const lastOpened = useRef<string | null>(initialSlug ?? null)
   const listRef = useRef<HTMLDivElement>(null)
   const addressId = useId()
 

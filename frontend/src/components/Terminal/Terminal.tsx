@@ -7,7 +7,7 @@ import styles from './Terminal.module.css'
 const PROMPT = 'C:\\Documents and Settings\\Mayleth>'
 const MAX_ENTRIES = 12
 const MAX_SUGGESTIONS = 5
-const OPEN_CONTACT_DELAY_MS = 1000
+const OPEN_WINDOW_DELAY_MS = 1000
 const API_ERROR = 'No se ha podido conectar con la API. Inténtalo en un rato.'
 
 type Entry = {
@@ -18,17 +18,23 @@ type Entry = {
 
 type TerminalProps = {
   onOpenContact: () => void
+  onOpenProject: (slug: string) => void
   onQuack: () => void
 }
 
-function Terminal({ onOpenContact, onQuack }: TerminalProps) {
+function Terminal({ onOpenContact, onOpenProject, onQuack }: TerminalProps) {
   const [entries, setEntries] = useState<Entry[]>([])
   const [input, setInput] = useState('')
   const nextId = useRef(0)
   const inputId = useId()
   const suggestionsId = useId()
   const history = useCommandHistory()
-  const openContactSoon = useDelayedAction(onOpenContact, OPEN_CONTACT_DELAY_MS)
+  const openContactSoon = useDelayedAction(onOpenContact, OPEN_WINDOW_DELAY_MS)
+  const pendingProject = useRef('')
+  const openProjectSoon = useDelayedAction(
+    () => onOpenProject(pendingProject.current),
+    OPEN_WINDOW_DELAY_MS,
+  )
 
   function execute(raw: string) {
     const command = raw.trim()
@@ -43,14 +49,17 @@ function Terminal({ onOpenContact, onQuack }: TerminalProps) {
     } else {
       print(command, result)
     }
-    runAction(result.action)
+    runAction(result)
   }
 
-  function runAction(action: CommandResult['action']) {
+  function runAction({ action, openProject }: CommandResult) {
     if (action === 'open-contact') {
       openContactSoon()
     } else if (action === 'quack') {
       onQuack()
+    } else if (openProject) {
+      pendingProject.current = openProject
+      openProjectSoon()
     }
   }
 
