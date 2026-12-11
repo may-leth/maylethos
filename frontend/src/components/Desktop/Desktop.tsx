@@ -99,6 +99,7 @@ function Desktop() {
           </DesktopIcon>
         </div>
         <DuckHelper
+          hideOnSmallScreens={windows.active !== undefined}
           onOpenProjects={() => openProjects()}
           onOpenTerminal={() => windows.open('terminal')}
           onOpenContact={() => openContact()}
