@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import styles from './Emoticon.module.css'
 
-export type EmoticonName = 'mailbox' | 'smile' | 'duck'
+export type EmoticonName = 'mailbox' | 'smile' | 'wink' | 'duck'
 
 const EMOTICONS: Record<EmoticonName, { label: string; shape: ReactNode }> = {
   mailbox: {
@@ -21,6 +21,23 @@ const EMOTICONS: Record<EmoticonName, { label: string; shape: ReactNode }> = {
       <>
         <circle cx="10" cy="10" r="9" fill="#ffd83b" stroke="#c79a00" />
         <circle cx="7" cy="8" r="1.2" fill="#3b2a00" />
+        <circle cx="13" cy="8" r="1.2" fill="#3b2a00" />
+        <path
+          d="M6 12q4 4 8 0"
+          fill="none"
+          stroke="#3b2a00"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+        />
+      </>
+    ),
+  },
+  wink: {
+    label: 'guiño',
+    shape: (
+      <>
+        <circle cx="10" cy="10" r="9" fill="#ffd83b" stroke="#c79a00" />
+        <path d="M5.5 8h3" stroke="#3b2a00" strokeWidth="1.5" strokeLinecap="round" />
         <circle cx="13" cy="8" r="1.2" fill="#3b2a00" />
         <path
           d="M6 12q4 4 8 0"

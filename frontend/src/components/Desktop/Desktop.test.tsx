@@ -104,6 +104,24 @@ describe('Desktop', () => {
     expect(screen.getByRole('region', { name: TERMINAL })).toBeInTheDocument()
   })
 
+  it('opens_maychat_from_its_icon', () => {
+    render(<Desktop />)
+
+    fireEvent.click(icon('MayChat'))
+
+    expect(screen.getByRole('region', { name: 'MayChat' })).toBeInTheDocument()
+  })
+
+  it('opens_the_contact_window_from_maychat', () => {
+    render(<Desktop />)
+    fireEvent.click(icon('MayChat'))
+
+    fireEvent.click(screen.getByRole('button', { name: '¿Hablamos?' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Abrir Contacta conmigo' }))
+
+    expect(screen.getByRole('region', { name: 'Contacta conmigo' })).toHaveFocus()
+  })
+
   it('opens_the_contact_window_from_the_terminal', async () => {
     vi.useFakeTimers()
     render(<Desktop />)

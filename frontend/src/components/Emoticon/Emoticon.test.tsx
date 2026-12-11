@@ -6,6 +6,7 @@ describe('Emoticon', () => {
   it.each<[EmoticonName, string]>([
     ['mailbox', 'buzón'],
     ['smile', 'sonrisa'],
+    ['wink', 'guiño'],
     ['duck', 'pato'],
   ])('shows_the_%s_emoticon_with_its_name', (name, label) => {
     render(<Emoticon name={name} />)
