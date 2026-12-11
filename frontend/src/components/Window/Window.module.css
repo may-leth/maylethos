@@ -60,6 +60,30 @@
   text-shadow: none;
 }
 
+.minimize {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid #fff;
+  border-radius: 3px;
+  background: linear-gradient(to bottom, #3f8cf3, #1c5fd8);
+  cursor: pointer;
+}
+
+.minimize svg {
+  width: 10px;
+  height: 10px;
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+.minimize:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 1px;
+}
+
 .close {
   display: grid;
   place-items: center;
@@ -134,6 +158,10 @@
   }
 
   .close {
+    display: none;
+  }
+
+  .minimize {
     display: none;
   }
 }

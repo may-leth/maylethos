@@ -5,19 +5,24 @@ type WindowProps = {
   title: string
   icon?: ReactNode
   active?: boolean
+  onMinimize?: () => void
   onClose: () => void
   children: ReactNode
 }
 
-function Window({ title, icon, active = true, onClose, children }: WindowProps) {
+function Window({ title, icon, active = true, onMinimize, onClose, children }: WindowProps) {
   const titleId = useId()
   const windowRef = useRef<HTMLElement>(null)
   const [opener] = useState(() => document.activeElement as HTMLElement)
 
+  useEffect(() => () => opener.focus(), [opener])
+
   useEffect(() => {
-    windowRef.current!.focus()
-    return () => opener.focus()
-  }, [opener])
+    const window = windowRef.current!
+    if (active && !window.contains(document.activeElement)) {
+      window.focus()
+    }
+  }, [active])
 
   return (
     <section
@@ -46,6 +51,18 @@ function Window({ title, icon, active = true, onClose, children }: WindowProps) 
         <h2 id={titleId} className={styles.title}>
           {title}
         </h2>
+        {onMinimize && (
+          <button
+            type="button"
+            className={styles.minimize}
+            aria-label="Minimizar"
+            onClick={onMinimize}
+          >
+            <svg viewBox="0 0 10 10" aria-hidden="true">
+              <path d="M1 8h6" />
+            </svg>
+          </button>
+        )}
         <button type="button" className={styles.close} aria-label="Cerrar" onClick={onClose}>
           <svg viewBox="0 0 10 10" aria-hidden="true">
             <path d="M1 1l8 8M9 1L1 9" />

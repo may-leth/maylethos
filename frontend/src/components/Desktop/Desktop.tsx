@@ -118,6 +118,7 @@ function Desktop() {
               title={WINDOWS[id].title}
               icon={WINDOWS[id].icon}
               active={id === windows.active}
+              onMinimize={() => windows.minimize(id)}
               onClose={() => windows.close(id)}
             >
               {contentOf(id)}
@@ -126,7 +127,17 @@ function Desktop() {
         ))}
         {quacking && <DuckFlock />}
       </main>
-      <Taskbar muted={muted} onToggleMute={toggleMute} />
+      <Taskbar
+        windows={windows.windows.map(({ id }) => ({
+          id,
+          title: WINDOWS[id].title,
+          icon: WINDOWS[id].icon,
+          active: id === windows.active,
+        }))}
+        muted={muted}
+        onSelectWindow={windows.toggle}
+        onToggleMute={toggleMute}
+      />
     </div>
   )
 }

@@ -10,8 +10,10 @@ vi.mock('../../sound/quack.ts')
 const TERMINAL = 'C:\\WINDOWS\\system32\\cmd.exe - ssh mayleth@portfolio'
 const PROMPT = 'C:\\Documents and Settings\\Mayleth>'
 
+const icon = (name: string) => within(screen.getByRole('main')).getAllByRole('button', { name })[0]
+
 function runInTerminal(command: string) {
-  fireEvent.click(screen.getByRole('button', { name: 'Símbolo del sistema' }))
+  fireEvent.click(icon('Símbolo del sistema'))
   const input = screen.getByLabelText<HTMLInputElement>(PROMPT)
   fireEvent.change(input, { target: { value: command } })
   fireEvent.submit(input.form!)
@@ -33,7 +35,7 @@ describe('Desktop', () => {
     vi.mocked(fetchProjects).mockReturnValue(new Promise(() => {}))
     render(<Desktop />)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Proyectos' }))
+    fireEvent.click(icon('Proyectos'))
 
     expect(screen.getByRole('region', { name: 'Proyectos' })).toBeInTheDocument()
   })
@@ -41,7 +43,7 @@ describe('Desktop', () => {
   it('closes_the_projects_window', () => {
     vi.mocked(fetchProjects).mockReturnValue(new Promise(() => {}))
     render(<Desktop />)
-    fireEvent.click(screen.getByRole('button', { name: 'Proyectos' }))
+    fireEvent.click(icon('Proyectos'))
 
     fireEvent.click(screen.getByRole('button', { name: 'Cerrar' }))
 
@@ -51,19 +53,19 @@ describe('Desktop', () => {
   it('returns_focus_to_the_icon_after_closing_its_window', () => {
     vi.mocked(fetchProjects).mockReturnValue(new Promise(() => {}))
     render(<Desktop />)
-    const icon = screen.getByRole('button', { name: 'Proyectos' })
-    icon.focus()
-    fireEvent.click(icon)
+    const projectsIcon = icon('Proyectos')
+    projectsIcon.focus()
+    fireEvent.click(projectsIcon)
 
     fireEvent.keyDown(screen.getByRole('region', { name: 'Proyectos' }), { key: 'Escape' })
 
-    expect(icon).toHaveFocus()
+    expect(projectsIcon).toHaveFocus()
   })
 
   it('opens_the_contact_window_from_its_icon', () => {
     render(<Desktop />)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Contacta conmigo' }))
+    fireEvent.click(icon('Contacta conmigo'))
 
     expect(screen.getByRole('region', { name: 'Contacta conmigo' })).toBeInTheDocument()
   })
@@ -71,34 +73,30 @@ describe('Desktop', () => {
   it('keeps_several_windows_open', () => {
     vi.mocked(fetchProjects).mockReturnValue(new Promise(() => {}))
     render(<Desktop />)
-    fireEvent.click(screen.getByRole('button', { name: 'Proyectos' }))
+    fireEvent.click(icon('Proyectos'))
 
-    fireEvent.click(screen.getByRole('button', { name: 'Contacta conmigo' }))
+    fireEvent.click(icon('Contacta conmigo'))
 
     expect(screen.getByRole('region', { name: 'Proyectos' })).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Contacta conmigo' })).toHaveFocus()
   })
 
-  it('returns_focus_to_the_last_used_icon_after_switching_windows', () => {
+  it('moves_the_focus_to_the_next_window_after_closing_one', () => {
     vi.mocked(fetchProjects).mockReturnValue(new Promise(() => {}))
     render(<Desktop />)
-    const projectsIcon = screen.getByRole('button', { name: 'Proyectos' })
-    projectsIcon.focus()
-    fireEvent.click(projectsIcon)
-    const contactIcon = screen.getByRole('button', { name: 'Contacta conmigo' })
-    contactIcon.focus()
-    fireEvent.click(contactIcon)
+    fireEvent.click(icon('Proyectos'))
+    fireEvent.click(icon('Contacta conmigo'))
 
     const contactWindow = screen.getByRole('region', { name: 'Contacta conmigo' })
     fireEvent.click(within(contactWindow).getByRole('button', { name: 'Cerrar' }))
 
-    expect(contactIcon).toHaveFocus()
+    expect(screen.getByRole('region', { name: 'Proyectos' })).toHaveFocus()
   })
 
   it('opens_the_terminal_from_its_icon', () => {
     render(<Desktop />)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Símbolo del sistema' }))
+    fireEvent.click(icon('Símbolo del sistema'))
 
     expect(screen.getByRole('region', { name: TERMINAL })).toBeInTheDocument()
   })
@@ -194,7 +192,7 @@ describe('Desktop', () => {
     render(<Desktop />)
     fireEvent.click(screen.getByRole('button', { name: 'Enséñame una frase' }))
 
-    fireEvent.click(screen.getByRole('button', { name: 'Contacta conmigo' }))
+    fireEvent.click(icon('Contacta conmigo'))
 
     expect(screen.queryByRole('form')).not.toBeInTheDocument()
   })
@@ -240,7 +238,7 @@ describe('Desktop', () => {
     runInTerminal('open peephole')
     await act(() => vi.advanceTimersByTimeAsync(1000))
 
-    fireEvent.click(screen.getByRole('button', { name: 'Proyectos' }))
+    fireEvent.click(icon('Proyectos'))
 
     expect(screen.getByLabelText('Dirección')).toHaveValue('C:\\Proyectos\\')
     vi.useRealTimers()
