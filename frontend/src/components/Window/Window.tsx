@@ -1,4 +1,5 @@
-import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
+import { type CSSProperties, type ReactNode, useEffect, useId, useRef, useState } from 'react'
+import { useDragOffset } from '../../hooks/useDragOffset.ts'
 import styles from './Window.module.css'
 
 type WindowProps = {
@@ -14,6 +15,7 @@ function Window({ title, icon, active = true, onMinimize, onClose, children }: W
   const titleId = useId()
   const windowRef = useRef<HTMLElement>(null)
   const [opener] = useState(() => document.activeElement as HTMLElement)
+  const { offset, dragHandlers } = useDragOffset()
 
   useEffect(() => () => opener.focus(), [opener])
 
@@ -28,6 +30,7 @@ function Window({ title, icon, active = true, onMinimize, onClose, children }: W
     <section
       ref={windowRef}
       className={active ? styles.window : `${styles.window} ${styles.inactive}`}
+      style={{ '--drag-x': `${offset.x}px`, '--drag-y': `${offset.y}px` } as CSSProperties}
       aria-labelledby={titleId}
       tabIndex={-1}
       onKeyDown={(event) => {
@@ -36,7 +39,7 @@ function Window({ title, icon, active = true, onMinimize, onClose, children }: W
         }
       }}
     >
-      <header className={styles.titleBar}>
+      <header className={styles.titleBar} {...dragHandlers}>
         <button
           type="button"
           className={styles.back}
