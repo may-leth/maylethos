@@ -5,6 +5,7 @@ import { playQuack } from '../../sound/quack.ts'
 import Desktop from './Desktop.tsx'
 
 vi.mock('../../api/projects.ts')
+vi.mock('../../sound/chat.ts')
 vi.mock('../../sound/quack.ts')
 
 const TERMINAL = 'C:\\WINDOWS\\system32\\cmd.exe - ssh mayleth@portfolio'

@@ -1,17 +1,24 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { CONTACT_EMAIL } from '../../content/chat.ts'
+import { sendBuzz } from '../../api/buzz.ts'
+import { BUZZ_NOTICES, CONTACT_EMAIL } from '../../content/chat.ts'
 import { JOKES } from '../../content/jokes.ts'
 import MayChat from './MayChat.tsx'
+
+vi.mock('../../api/buzz.ts')
 
 const contact = (name: RegExp) => screen.getByRole('button', { name })
 
 const reply = (name: string) =>
   within(screen.getByRole('group', { name: 'Respuestas rápidas' })).getByRole('button', { name })
 
+const emoticon = (name: string) =>
+  within(screen.getByRole('group', { name: 'Enviar un emoticono' })).getByRole('button', { name })
+
 describe('MayChat', () => {
   afterEach(() => {
     vi.restoreAllMocks()
+    vi.useRealTimers()
   })
 
   it('greets_the_visitor_with_the_welcome_messages', () => {
@@ -22,7 +29,9 @@ describe('MayChat', () => {
         'holaaa!! bienvenid@ a mi portfolio ✨ soy Mayleth, desarrolladora backend con Java',
       ),
     ).toBeInTheDocument()
-    expect(screen.getByRole('img', { name: 'guiño' })).toBeInTheDocument()
+    expect(
+      screen.getByText(/O mándame un zumbido/).querySelector('[aria-label="guiño"]'),
+    ).toBeInTheDocument()
   })
 
   it('offers_the_general_replies_until_a_contact_is_chosen', () => {
@@ -111,5 +120,74 @@ describe('MayChat', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Abrir Contacta conmigo' }))
 
     expect(onOpenContact).toHaveBeenCalledOnce()
+  })
+
+  it('plays_the_message_sound_when_someone_answers', () => {
+    const onSound = vi.fn()
+    render(<MayChat onOpenContact={vi.fn()} onSound={onSound} />)
+
+    fireEvent.click(contact(/reclutador/))
+    fireEvent.click(reply('¿Por qué Java?'))
+
+    expect(onSound.mock.calls).toEqual([['message'], ['message']])
+  })
+
+  it.each([
+    ['sonrisa', 'pling', 'jajaja'],
+    ['guiño', 'pling', /pillando el rollo/],
+    ['corazón', 'heartbeat', /así late Document Heartbeat/],
+    ['bomba', 'boom', /Buscabugs/],
+  ])('answers_the_%s_emoticon_with_its_sound', (name, sound, answer) => {
+    const onSound = vi.fn()
+    render(<MayChat onOpenContact={vi.fn()} onSound={onSound} />)
+
+    fireEvent.click(emoticon(name))
+
+    expect(onSound).toHaveBeenCalledExactlyOnceWith(sound)
+    expect(screen.getByText(answer)).toBeInTheDocument()
+  })
+
+  it('quacks_with_the_duck_emoticon', () => {
+    const onQuack = vi.fn()
+    render(<MayChat onOpenContact={vi.fn()} onQuack={onQuack} />)
+
+    fireEvent.click(emoticon('pato'))
+
+    expect(onQuack).toHaveBeenCalledOnce()
+    expect(screen.getByText(/ese es mi favorito/)).toBeInTheDocument()
+  })
+
+  it('makes_the_heart_beat_for_a_while', async () => {
+    vi.useFakeTimers()
+    render(<MayChat onOpenContact={vi.fn()} />)
+
+    fireEvent.click(emoticon('corazón'))
+
+    expect(screen.getByText('Así late Document Heartbeat')).toBeInTheDocument()
+    await act(() => vi.advanceTimersByTimeAsync(2600))
+    expect(screen.queryByText('Así late Document Heartbeat')).not.toBeInTheDocument()
+  })
+
+  it.each([
+    ['sent', BUZZ_NOTICES.sent],
+    ['rate-limited', BUZZ_NOTICES['rate-limited']],
+  ] as const)('tells_the_visitor_when_the_buzz_is_%s', async (result, notice) => {
+    vi.mocked(sendBuzz).mockResolvedValue(result)
+    const onSound = vi.fn()
+    render(<MayChat onOpenContact={vi.fn()} onSound={onSound} />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Enviar un zumbido' }))
+
+    expect(onSound).toHaveBeenCalledExactlyOnceWith('buzz')
+    expect(await screen.findByText(notice)).toBeInTheDocument()
+  })
+
+  it('tells_the_visitor_when_the_buzz_fails', async () => {
+    vi.mocked(sendBuzz).mockRejectedValue(new Error('offline'))
+    render(<MayChat onOpenContact={vi.fn()} />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Enviar un zumbido' }))
+
+    expect(await screen.findByText(BUZZ_NOTICES.failed)).toBeInTheDocument()
   })
 })

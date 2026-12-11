@@ -51,6 +51,22 @@ const LETS_TALK: QuickReply = {
   answer: () => ({ text: 'claroo!! como prefieras:', emoticon: 'smile', showsContact: true }),
 }
 
+export const EMOTICON_REPLIES = {
+  smile: 'jajaja',
+  wink: 'jejeje, veo que vas pillando el rollo xd',
+  heart: '¿lo has sentido? así late Document Heartbeat ❤️',
+  duck: '¡cuac! ese es mi favorito',
+  bomb: 'uy uy uy… el Buscabugs aún está en obras. Vuelve pronto',
+} satisfies Partial<Record<EmoticonName, string>>
+
+export type ChatEmoticon = keyof typeof EMOTICON_REPLIES
+
+export const BUZZ_NOTICES = {
+  sent: 'Has enviado un zumbido. A Mayleth le ha llegado un aviso al correo.',
+  'rate-limited': 'Ya has mandado muchos zumbidos. Mayleth ya se ha enterado, prueba más tarde xd',
+  failed: 'El zumbido no ha podido salir. Prueba otra vez en un momento.',
+}
+
 export const WELCOME: ChatMessage[] = [
   {
     author: 'Mayleth',
@@ -59,7 +75,7 @@ export const WELCOME: ChatMessage[] = [
   },
   {
     author: 'Mayleth',
-    text: 'elige quién eres en mis contactos y te cuento lo que te interesa xd',
+    text: 'elige quién eres en mis contactos y te cuento lo que te interesa. O mándame un zumbido, que me llega de verdad xd',
     emoticon: 'wink',
   },
 ]

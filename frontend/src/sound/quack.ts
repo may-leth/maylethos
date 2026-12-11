@@ -1,11 +1,6 @@
+import { audioContext } from './audioContext.ts'
+
 const QUACK_OFFSETS = [0, 0.25]
-
-let context: AudioContext | undefined
-
-function audioContext() {
-  context ??= new AudioContext()
-  return context
-}
 
 export function playQuack() {
   const audio = audioContext()
