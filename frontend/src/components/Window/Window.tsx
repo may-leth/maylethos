@@ -4,11 +4,12 @@ import styles from './Window.module.css'
 type WindowProps = {
   title: string
   icon?: ReactNode
+  active?: boolean
   onClose: () => void
   children: ReactNode
 }
 
-function Window({ title, icon, onClose, children }: WindowProps) {
+function Window({ title, icon, active = true, onClose, children }: WindowProps) {
   const titleId = useId()
   const windowRef = useRef<HTMLElement>(null)
   const [opener] = useState(() => document.activeElement as HTMLElement)
@@ -21,7 +22,7 @@ function Window({ title, icon, onClose, children }: WindowProps) {
   return (
     <section
       ref={windowRef}
-      className={styles.window}
+      className={active ? styles.window : `${styles.window} ${styles.inactive}`}
       aria-labelledby={titleId}
       tabIndex={-1}
       onKeyDown={(event) => {

@@ -35,13 +35,17 @@
 
 .windowSlot {
   position: absolute;
-  top: 2rem;
-  left: 50%;
+  top: calc(2rem + var(--cascade) * 1.5rem);
+  left: calc(50% + var(--cascade) * 1.5rem);
   display: flex;
   flex-direction: column;
   width: min(36rem, calc(100% - 2rem));
   max-height: calc(100% - 4rem);
   translate: -50% 0;
+}
+
+.windowSlot[hidden] {
+  display: none;
 }
 
 .wide {

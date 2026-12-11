@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fetchProject, fetchProjects } from '../../api/projects.ts'
 import { playQuack } from '../../sound/quack.ts'
@@ -68,15 +68,15 @@ describe('Desktop', () => {
     expect(screen.getByRole('region', { name: 'Contacta conmigo' })).toBeInTheDocument()
   })
 
-  it('shows_one_window_at_a_time', () => {
+  it('keeps_several_windows_open', () => {
     vi.mocked(fetchProjects).mockReturnValue(new Promise(() => {}))
     render(<Desktop />)
     fireEvent.click(screen.getByRole('button', { name: 'Proyectos' }))
 
     fireEvent.click(screen.getByRole('button', { name: 'Contacta conmigo' }))
 
-    expect(screen.queryByRole('region', { name: 'Proyectos' })).not.toBeInTheDocument()
-    expect(screen.getByRole('region', { name: 'Contacta conmigo' })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Proyectos' })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Contacta conmigo' })).toHaveFocus()
   })
 
   it('returns_focus_to_the_last_used_icon_after_switching_windows', () => {
@@ -89,7 +89,8 @@ describe('Desktop', () => {
     contactIcon.focus()
     fireEvent.click(contactIcon)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Cerrar' }))
+    const contactWindow = screen.getByRole('region', { name: 'Contacta conmigo' })
+    fireEvent.click(within(contactWindow).getByRole('button', { name: 'Cerrar' }))
 
     expect(contactIcon).toHaveFocus()
   })
@@ -109,8 +110,8 @@ describe('Desktop', () => {
 
     await act(() => vi.advanceTimersByTimeAsync(1000))
 
-    expect(screen.queryByRole('region', { name: TERMINAL })).not.toBeInTheDocument()
-    expect(screen.getByRole('region', { name: 'Contacta conmigo' })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: TERMINAL })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Contacta conmigo' })).toHaveFocus()
     vi.useRealTimers()
   })
 

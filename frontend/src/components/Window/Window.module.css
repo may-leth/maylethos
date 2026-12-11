@@ -47,6 +47,19 @@
   text-shadow: 1px 1px #0f1089;
 }
 
+.inactive {
+  border-color: #7a96df;
+}
+
+.inactive .titleBar {
+  background: linear-gradient(to bottom, #a6b9ee, #7a96df);
+}
+
+.inactive .title {
+  color: #e6ecfb;
+  text-shadow: none;
+}
+
 .close {
   display: grid;
   place-items: center;
