@@ -1,10 +1,12 @@
 package io.github.mayleth.maylethos.contact;
 
 import io.github.mayleth.api.model.ContactRequest;
+import io.github.mayleth.maylethos.shared.RateLimitExceededException;
+import io.github.mayleth.maylethos.shared.RateLimiter;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
@@ -24,6 +26,8 @@ import static org.mockito.Mockito.when;
 class ContactServiceTest {
 
     private static final String CLIENT_IP = "203.0.113.7";
+    private static final ContactProperties PROPERTIES = new ContactProperties(3, Duration.ofHours(1),
+        "inbox@maylethos.local", "noreply@maylethos.local", Duration.ofDays(30));
 
     @Mock
     private ContactMessageRepository repository;
@@ -32,10 +36,14 @@ class ContactServiceTest {
     private ApplicationEventPublisher events;
 
     @Mock
-    private ContactRateLimiter rateLimiter;
+    private RateLimiter rateLimiter;
 
-    @InjectMocks
     private ContactService contactService;
+
+    @BeforeEach
+    void setUp() {
+        contactService = new ContactService(repository, events, rateLimiter, PROPERTIES);
+    }
 
     @Test
     void submit_honeypotFilled_discardsMessageSilently() {
@@ -56,7 +64,7 @@ class ContactServiceTest {
 
         contactService.submit(validRequest(), CLIENT_IP);
 
-        verify(rateLimiter).acquire(CLIENT_IP);
+        verify(rateLimiter).acquire("contact", CLIENT_IP, 3, Duration.ofHours(1));
         ArgumentCaptor<ContactMessage> saved = ArgumentCaptor.forClass(ContactMessage.class);
         verify(repository).save(saved.capture());
         assertThat(saved.getValue())
@@ -68,10 +76,11 @@ class ContactServiceTest {
 
     @Test
     void submit_rateLimitExceeded_neitherSavesNorPublishes() {
-        doThrow(new ContactRateLimitExceededException(Duration.ofMinutes(30))).when(rateLimiter).acquire(CLIENT_IP);
+        doThrow(new RateLimitExceededException(Duration.ofMinutes(30)))
+            .when(rateLimiter).acquire("contact", CLIENT_IP, 3, Duration.ofHours(1));
 
         assertThatThrownBy(() -> contactService.submit(validRequest(), CLIENT_IP))
-            .isInstanceOf(ContactRateLimitExceededException.class);
+            .isInstanceOf(RateLimitExceededException.class);
 
         verifyNoInteractions(repository, events);
     }

@@ -6,6 +6,7 @@
   border-radius: 8px 8px 0 0;
   background: #ece9d8;
   box-shadow: 2px 2px 8px rgb(0 0 0 / 40%);
+  translate: var(--drag-x) var(--drag-y);
 }
 
 .window:focus {
@@ -19,6 +20,9 @@
   gap: 0.5rem;
   padding: 0.25rem 0.25rem 0.25rem 0.5rem;
   border-radius: 5px 5px 0 0;
+  cursor: move;
+  touch-action: none;
+  user-select: none;
   background: linear-gradient(
     to bottom,
     #3d95ff 0%,
@@ -45,6 +49,43 @@
   font-size: 0.875rem;
   font-weight: bold;
   text-shadow: 1px 1px #0f1089;
+}
+
+.inactive {
+  border-color: #7a96df;
+}
+
+.inactive .titleBar {
+  background: linear-gradient(to bottom, #a6b9ee, #7a96df);
+}
+
+.inactive .title {
+  color: #e6ecfb;
+  text-shadow: none;
+}
+
+.minimize {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid #fff;
+  border-radius: 3px;
+  background: linear-gradient(to bottom, #3f8cf3, #1c5fd8);
+  cursor: pointer;
+}
+
+.minimize svg {
+  width: 10px;
+  height: 10px;
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+.minimize:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 1px;
 }
 
 .close {
@@ -88,12 +129,14 @@
     flex: 1;
     border: 0;
     border-radius: 0;
+    translate: none;
   }
 
   .titleBar {
     min-height: 44px;
     padding: 0 0.5rem 0 0;
     border-radius: 0;
+    cursor: default;
   }
 
   .back {
@@ -121,6 +164,10 @@
   }
 
   .close {
+    display: none;
+  }
+
+  .minimize {
     display: none;
   }
 }

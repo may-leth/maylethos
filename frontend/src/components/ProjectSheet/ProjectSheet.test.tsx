@@ -1,4 +1,4 @@
-import { act, render, screen, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import { StrictMode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fetchProject, type ProjectDetail } from '../../api/projects.ts'
@@ -39,7 +39,7 @@ describe('ProjectSheet', () => {
     render(<ProjectSheet slug="peephole" />)
 
     const title = await screen.findByRole('heading', { name: 'Peephole', level: 3 })
-    expect(title).toHaveFocus()
+    await waitFor(() => expect(title).toHaveFocus())
     expect(screen.getByText('Resumen de prueba')).toBeInTheDocument()
     const stack = within(screen.getByRole('list', { name: 'Tecnologías' }))
     expect(stack.getAllByRole('listitem').map((item) => item.textContent)).toEqual([

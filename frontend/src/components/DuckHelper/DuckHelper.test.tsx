@@ -16,7 +16,7 @@ function renderDuck() {
     onTeach: vi.fn(),
     onQuack: vi.fn(),
   }
-  render(<DuckHelper {...props} />)
+  render(<DuckHelper hideOnSmallScreens={false} {...props} />)
   return props
 }
 

@@ -91,4 +91,65 @@ describe('Window', () => {
     expect(opener).toHaveFocus()
     opener.remove()
   })
+
+  it('minimizes_with_the_minimize_button', () => {
+    const onMinimize = vi.fn()
+    render(
+      <Window title="Proyectos" onMinimize={onMinimize} onClose={vi.fn()}>
+        <p>Contenido</p>
+      </Window>,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Minimizar' }))
+
+    expect(onMinimize).toHaveBeenCalledOnce()
+  })
+
+  it('has_no_minimize_button_without_onminimize', () => {
+    render(
+      <Window title="Proyectos" onClose={vi.fn()}>
+        <p>Contenido</p>
+      </Window>,
+    )
+
+    expect(screen.queryByRole('button', { name: 'Minimizar' })).not.toBeInTheDocument()
+  })
+
+  it('moves_focus_into_the_window_when_it_becomes_active', () => {
+    const outside = document.createElement('button')
+    document.body.append(outside)
+    const { rerender } = render(
+      <Window title="Proyectos" active={false} onClose={vi.fn()}>
+        <p>Contenido</p>
+      </Window>,
+    )
+    outside.focus()
+
+    rerender(
+      <Window title="Proyectos" active onClose={vi.fn()}>
+        <p>Contenido</p>
+      </Window>,
+    )
+
+    expect(screen.getByRole('region', { name: 'Proyectos' })).toHaveFocus()
+    outside.remove()
+  })
+
+  it('keeps_the_focus_inside_the_window_when_it_becomes_active', () => {
+    const { rerender } = render(
+      <Window title="Proyectos" active={false} onClose={vi.fn()}>
+        <input aria-label="Nombre" />
+      </Window>,
+    )
+    const field = screen.getByRole('textbox', { name: 'Nombre' })
+    field.focus()
+
+    rerender(
+      <Window title="Proyectos" active onClose={vi.fn()}>
+        <input aria-label="Nombre" />
+      </Window>,
+    )
+
+    expect(field).toHaveFocus()
+  })
 })

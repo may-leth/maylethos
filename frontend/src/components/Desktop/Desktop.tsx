@@ -1,14 +1,18 @@
-import { useState } from 'react'
+import { type CSSProperties, type ReactNode, useState } from 'react'
 import { useMutePreference } from '../../hooks/useMutePreference.ts'
 import { useTemporaryFlag } from '../../hooks/useTemporaryFlag.ts'
+import { useWindowManager } from '../../hooks/useWindowManager.ts'
+import { type ChatSound, playChatSound } from '../../sound/chat.ts'
 import { playQuack } from '../../sound/quack.ts'
 import a11y from '../../styles/a11y.module.css'
 import DuckFlock from '../DuckFlock/DuckFlock.tsx'
 import DuckHelper from '../DuckHelper/DuckHelper.tsx'
 import EnvelopeIcon from '../Icons/EnvelopeIcon.tsx'
 import FolderIcon from '../Icons/FolderIcon.tsx'
+import MayChatIcon from '../Icons/MayChatIcon.tsx'
 import TerminalIcon from '../Icons/TerminalIcon.tsx'
 import Mailbox from '../Mailbox/Mailbox.tsx'
+import MayChat from '../MayChat/MayChat.tsx'
 import ProjectExplorer from '../ProjectExplorer/ProjectExplorer.tsx'
 import Taskbar from '../Taskbar/Taskbar.tsx'
 import Terminal from '../Terminal/Terminal.tsx'
@@ -16,14 +20,30 @@ import Window from '../Window/Window.tsx'
 import DesktopIcon from './DesktopIcon.tsx'
 import styles from './Desktop.module.css'
 
-type OpenWindow = 'projects' | 'contact' | 'terminal' | null
+type WindowId = 'projects' | 'contact' | 'chat' | 'terminal'
+
+type WindowInfo = {
+  title: string
+  icon: ReactNode
+  wide: boolean
+}
+
+const WINDOWS: Record<WindowId, WindowInfo> = {
+  projects: { title: 'Proyectos', icon: <FolderIcon />, wide: false },
+  contact: { title: 'Contacta conmigo', icon: <EnvelopeIcon />, wide: true },
+  chat: { title: 'MayChat', icon: <MayChatIcon />, wide: true },
+  terminal: {
+    title: 'C:\\WINDOWS\\system32\\cmd.exe - ssh mayleth@portfolio',
+    icon: <TerminalIcon />,
+    wide: true,
+  },
+}
 
 const QUACK_DURATION_MS = 3200
 const DUCK_PHRASE_SUBJECT = 'Frase para el pato'
 
 function Desktop() {
-  const [openWindow, setOpenWindow] = useState<OpenWindow>(null)
-  const closeWindow = () => setOpenWindow(null)
+  const windows = useWindowManager<WindowId>()
   const [quacking, quack] = useTemporaryFlag(QUACK_DURATION_MS)
   const [muted, toggleMute] = useMutePreference()
   const [contactSubject, setContactSubject] = useState<string>()
@@ -31,12 +51,12 @@ function Desktop() {
 
   function openContact(subject?: string) {
     setContactSubject(subject)
-    setOpenWindow('contact')
+    windows.open('contact')
   }
 
   function openProjects(slug?: string) {
     setProjectSlug(slug)
-    setOpenWindow('projects')
+    windows.open('projects')
   }
 
   function quackOutLoud() {
@@ -45,9 +65,40 @@ function Desktop() {
     }
   }
 
+  function soundOutLoud(sound: ChatSound) {
+    if (!muted) {
+      playChatSound(sound)
+    }
+  }
+
   function handleQuack() {
     quackOutLoud()
     quack()
+  }
+
+  function contentOf(id: WindowId) {
+    switch (id) {
+      case 'projects':
+        return <ProjectExplorer key={projectSlug} initialSlug={projectSlug} />
+      case 'contact':
+        return <Mailbox key={contactSubject} draftSubject={contactSubject} />
+      case 'chat':
+        return (
+          <MayChat
+            onOpenContact={() => openContact()}
+            onSound={soundOutLoud}
+            onQuack={handleQuack}
+          />
+        )
+      case 'terminal':
+        return (
+          <Terminal
+            onOpenContact={() => openContact()}
+            onOpenProject={openProjects}
+            onQuack={handleQuack}
+          />
+        )
+    }
   }
 
   return (
@@ -61,49 +112,54 @@ function Desktop() {
           <DesktopIcon label="Contacta conmigo" onOpen={() => openContact()}>
             <EnvelopeIcon />
           </DesktopIcon>
-          <DesktopIcon label="Símbolo del sistema" onOpen={() => setOpenWindow('terminal')}>
+          <DesktopIcon label="MayChat" onOpen={() => windows.open('chat')}>
+            <MayChatIcon />
+          </DesktopIcon>
+          <DesktopIcon label="Símbolo del sistema" onOpen={() => windows.open('terminal')}>
             <TerminalIcon />
           </DesktopIcon>
         </div>
         <DuckHelper
+          hideOnSmallScreens={windows.active !== undefined}
           onOpenProjects={() => openProjects()}
-          onOpenTerminal={() => setOpenWindow('terminal')}
+          onOpenTerminal={() => windows.open('terminal')}
           onOpenContact={() => openContact()}
           onTeach={() => openContact(DUCK_PHRASE_SUBJECT)}
           onQuack={quackOutLoud}
         />
-        {openWindow === 'projects' && (
-          <div className={styles.windowSlot}>
-            <Window title="Proyectos" icon={<FolderIcon />} onClose={closeWindow}>
-              <ProjectExplorer key={projectSlug} initialSlug={projectSlug} />
-            </Window>
-          </div>
-        )}
-        {openWindow === 'contact' && (
-          <div className={`${styles.windowSlot} ${styles.wide}`}>
-            <Window title="Contacta conmigo" icon={<EnvelopeIcon />} onClose={closeWindow}>
-              <Mailbox key={contactSubject} draftSubject={contactSubject} />
-            </Window>
-          </div>
-        )}
-        {openWindow === 'terminal' && (
-          <div className={`${styles.windowSlot} ${styles.wide}`}>
+        {windows.windows.map(({ id, minimized, cascade }, index) => (
+          <div
+            key={id}
+            className={WINDOWS[id].wide ? `${styles.windowSlot} ${styles.wide}` : styles.windowSlot}
+            style={{ zIndex: index + 1, '--cascade': cascade } as CSSProperties}
+            hidden={minimized}
+            onPointerDown={() => windows.focus(id)}
+            onFocus={() => windows.focus(id)}
+          >
             <Window
-              title="C:\WINDOWS\system32\cmd.exe - ssh mayleth@portfolio"
-              icon={<TerminalIcon />}
-              onClose={closeWindow}
+              title={WINDOWS[id].title}
+              icon={WINDOWS[id].icon}
+              active={id === windows.active}
+              onMinimize={() => windows.minimize(id)}
+              onClose={() => windows.close(id)}
             >
-              <Terminal
-                onOpenContact={() => openContact()}
-                onOpenProject={openProjects}
-                onQuack={handleQuack}
-              />
+              {contentOf(id)}
             </Window>
           </div>
-        )}
+        ))}
         {quacking && <DuckFlock />}
       </main>
-      <Taskbar muted={muted} onToggleMute={toggleMute} />
+      <Taskbar
+        windows={windows.windows.map(({ id }) => ({
+          id,
+          title: WINDOWS[id].title,
+          icon: WINDOWS[id].icon,
+          active: id === windows.active,
+        }))}
+        muted={muted}
+        onSelectWindow={windows.toggle}
+        onToggleMute={toggleMute}
+      />
     </div>
   )
 }

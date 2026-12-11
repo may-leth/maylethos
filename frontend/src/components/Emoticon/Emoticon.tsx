@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import styles from './Emoticon.module.css'
 
-export type EmoticonName = 'mailbox' | 'smile' | 'duck'
+export type EmoticonName = 'mailbox' | 'smile' | 'wink' | 'heart' | 'duck' | 'bomb'
 
 const EMOTICONS: Record<EmoticonName, { label: string; shape: ReactNode }> = {
   mailbox: {
@@ -32,6 +32,33 @@ const EMOTICONS: Record<EmoticonName, { label: string; shape: ReactNode }> = {
       </>
     ),
   },
+  wink: {
+    label: 'guiño',
+    shape: (
+      <>
+        <circle cx="10" cy="10" r="9" fill="#ffd83b" stroke="#c79a00" />
+        <path d="M5.5 8h3" stroke="#3b2a00" strokeWidth="1.5" strokeLinecap="round" />
+        <circle cx="13" cy="8" r="1.2" fill="#3b2a00" />
+        <path
+          d="M6 12q4 4 8 0"
+          fill="none"
+          stroke="#3b2a00"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+        />
+      </>
+    ),
+  },
+  heart: {
+    label: 'corazón',
+    shape: (
+      <path
+        d="M10 17s-7-4.3-7-9a3.8 3.8 0 0 1 7-2 3.8 3.8 0 0 1 7 2c0 4.7-7 9-7 9z"
+        fill="#e8364f"
+        stroke="#8a1022"
+      />
+    ),
+  },
   duck: {
     label: 'pato',
     shape: (
@@ -41,6 +68,17 @@ const EMOTICONS: Record<EmoticonName, { label: string; shape: ReactNode }> = {
         <path d="M3 8l-2.5 1 2.5 1z" fill="#f28c28" />
         <circle cx="6" cy="7" r="0.9" fill="#222" />
         <path d="M11 13q4-1 6 2" fill="none" stroke="#e0b400" strokeWidth="1.2" />
+      </>
+    ),
+  },
+  bomb: {
+    label: 'bomba',
+    shape: (
+      <>
+        <circle cx="9" cy="12" r="7" fill="#2b2b2b" stroke="#000" />
+        <ellipse cx="6.5" cy="9.5" rx="2" ry="1.2" fill="#fff" opacity="0.5" />
+        <path d="M14 4q2-3 4-1" fill="none" stroke="#8a6a3a" strokeWidth="1.3" />
+        <circle cx="18" cy="3" r="1.6" fill="#ff8c1a" />
       </>
     ),
   },

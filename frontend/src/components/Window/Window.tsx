@@ -1,27 +1,36 @@
-import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
+import { type CSSProperties, type ReactNode, useEffect, useId, useRef, useState } from 'react'
+import { useDragOffset } from '../../hooks/useDragOffset.ts'
 import styles from './Window.module.css'
 
 type WindowProps = {
   title: string
   icon?: ReactNode
+  active?: boolean
+  onMinimize?: () => void
   onClose: () => void
   children: ReactNode
 }
 
-function Window({ title, icon, onClose, children }: WindowProps) {
+function Window({ title, icon, active = true, onMinimize, onClose, children }: WindowProps) {
   const titleId = useId()
   const windowRef = useRef<HTMLElement>(null)
   const [opener] = useState(() => document.activeElement as HTMLElement)
+  const { offset, dragHandlers } = useDragOffset()
+
+  useEffect(() => () => opener.focus(), [opener])
 
   useEffect(() => {
-    windowRef.current!.focus()
-    return () => opener.focus()
-  }, [opener])
+    const window = windowRef.current!
+    if (active && !window.contains(document.activeElement)) {
+      window.focus()
+    }
+  }, [active])
 
   return (
     <section
       ref={windowRef}
-      className={styles.window}
+      className={active ? styles.window : `${styles.window} ${styles.inactive}`}
+      style={{ '--drag-x': `${offset.x}px`, '--drag-y': `${offset.y}px` } as CSSProperties}
       aria-labelledby={titleId}
       tabIndex={-1}
       onKeyDown={(event) => {
@@ -30,7 +39,7 @@ function Window({ title, icon, onClose, children }: WindowProps) {
         }
       }}
     >
-      <header className={styles.titleBar}>
+      <header className={styles.titleBar} {...dragHandlers}>
         <button
           type="button"
           className={styles.back}
@@ -45,6 +54,18 @@ function Window({ title, icon, onClose, children }: WindowProps) {
         <h2 id={titleId} className={styles.title}>
           {title}
         </h2>
+        {onMinimize && (
+          <button
+            type="button"
+            className={styles.minimize}
+            aria-label="Minimizar"
+            onClick={onMinimize}
+          >
+            <svg viewBox="0 0 10 10" aria-hidden="true">
+              <path d="M1 8h6" />
+            </svg>
+          </button>
+        )}
         <button type="button" className={styles.close} aria-label="Cerrar" onClick={onClose}>
           <svg viewBox="0 0 10 10" aria-hidden="true">
             <path d="M1 1l8 8M9 1L1 9" />
