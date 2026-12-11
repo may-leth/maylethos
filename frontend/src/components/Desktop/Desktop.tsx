@@ -8,8 +8,10 @@ import DuckFlock from '../DuckFlock/DuckFlock.tsx'
 import DuckHelper from '../DuckHelper/DuckHelper.tsx'
 import EnvelopeIcon from '../Icons/EnvelopeIcon.tsx'
 import FolderIcon from '../Icons/FolderIcon.tsx'
+import MayChatIcon from '../Icons/MayChatIcon.tsx'
 import TerminalIcon from '../Icons/TerminalIcon.tsx'
 import Mailbox from '../Mailbox/Mailbox.tsx'
+import MayChat from '../MayChat/MayChat.tsx'
 import ProjectExplorer from '../ProjectExplorer/ProjectExplorer.tsx'
 import Taskbar from '../Taskbar/Taskbar.tsx'
 import Terminal from '../Terminal/Terminal.tsx'
@@ -17,7 +19,7 @@ import Window from '../Window/Window.tsx'
 import DesktopIcon from './DesktopIcon.tsx'
 import styles from './Desktop.module.css'
 
-type WindowId = 'projects' | 'contact' | 'terminal'
+type WindowId = 'projects' | 'contact' | 'chat' | 'terminal'
 
 type WindowInfo = {
   title: string
@@ -28,6 +30,7 @@ type WindowInfo = {
 const WINDOWS: Record<WindowId, WindowInfo> = {
   projects: { title: 'Proyectos', icon: <FolderIcon />, wide: false },
   contact: { title: 'Contacta conmigo', icon: <EnvelopeIcon />, wide: true },
+  chat: { title: 'MayChat', icon: <MayChatIcon />, wide: true },
   terminal: {
     title: 'C:\\WINDOWS\\system32\\cmd.exe - ssh mayleth@portfolio',
     icon: <TerminalIcon />,
@@ -72,6 +75,8 @@ function Desktop() {
         return <ProjectExplorer key={projectSlug} initialSlug={projectSlug} />
       case 'contact':
         return <Mailbox key={contactSubject} draftSubject={contactSubject} />
+      case 'chat':
+        return <MayChat onOpenContact={() => openContact()} />
       case 'terminal':
         return (
           <Terminal
@@ -93,6 +98,9 @@ function Desktop() {
           </DesktopIcon>
           <DesktopIcon label="Contacta conmigo" onOpen={() => openContact()}>
             <EnvelopeIcon />
+          </DesktopIcon>
+          <DesktopIcon label="MayChat" onOpen={() => windows.open('chat')}>
+            <MayChatIcon />
           </DesktopIcon>
           <DesktopIcon label="Símbolo del sistema" onOpen={() => windows.open('terminal')}>
             <TerminalIcon />
