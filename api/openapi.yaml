@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: MaylethOS API
-  version: 0.4.0
+  version: 0.5.0
   description: API behind MaylethOS XP, Mayleth's interactive portfolio.
 servers:
   - url: http://localhost:8080
@@ -13,6 +13,8 @@ tags:
     description: Portfolio projects
   - name: contact
     description: Contact form
+  - name: buzz
+    description: MayChat buzz that notifies Mayleth
 paths:
   /api/me:
     get:
@@ -79,6 +81,18 @@ paths:
           description: Message accepted; the email is sent asynchronously
         '400':
           $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /api/buzz:
+    post:
+      operationId: sendBuzz
+      tags: [buzz]
+      description: >-
+        Sends a MayChat buzz. Mayleth gets an email notification with no data about the sender.
+        Limited per client and globally per day.
+      responses:
+        '202':
+          description: Buzz accepted; the notification email is sent asynchronously
         '429':
           $ref: '#/components/responses/TooManyRequests'
 components:
