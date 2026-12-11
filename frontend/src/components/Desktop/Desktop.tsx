@@ -2,6 +2,7 @@ import { type CSSProperties, type ReactNode, useState } from 'react'
 import { useMutePreference } from '../../hooks/useMutePreference.ts'
 import { useTemporaryFlag } from '../../hooks/useTemporaryFlag.ts'
 import { useWindowManager } from '../../hooks/useWindowManager.ts'
+import { type ChatSound, playChatSound } from '../../sound/chat.ts'
 import { playQuack } from '../../sound/quack.ts'
 import a11y from '../../styles/a11y.module.css'
 import DuckFlock from '../DuckFlock/DuckFlock.tsx'
@@ -64,6 +65,12 @@ function Desktop() {
     }
   }
 
+  function soundOutLoud(sound: ChatSound) {
+    if (!muted) {
+      playChatSound(sound)
+    }
+  }
+
   function handleQuack() {
     quackOutLoud()
     quack()
@@ -76,7 +83,13 @@ function Desktop() {
       case 'contact':
         return <Mailbox key={contactSubject} draftSubject={contactSubject} />
       case 'chat':
-        return <MayChat onOpenContact={() => openContact()} />
+        return (
+          <MayChat
+            onOpenContact={() => openContact()}
+            onSound={soundOutLoud}
+            onQuack={handleQuack}
+          />
+        )
       case 'terminal':
         return (
           <Terminal

@@ -1,4 +1,5 @@
 .chat {
+  position: relative;
   display: grid;
   grid-template-columns: 15rem 1fr;
   gap: 0.75rem;
@@ -143,6 +144,40 @@
   font-size: 0.8125rem;
 }
 
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.625rem;
+  border-bottom: 1px solid rgb(40 110 200 / 25%);
+  background: rgb(255 255 255 / 55%);
+}
+
+.emoticons {
+  display: flex;
+  gap: 0.25rem;
+  margin-left: auto;
+}
+
+.emoticon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgb(40 110 200 / 35%);
+  border-radius: 8px;
+  background: rgb(255 255 255 / 85%);
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+.emoticon:focus-visible {
+  outline: 2px solid #0b2f6b;
+  outline-offset: 1px;
+}
+
 .messages {
   display: flex;
   flex: 1;
@@ -196,6 +231,89 @@
 .card a {
   color: #0b3d91;
   font-weight: bold;
+}
+
+.notice {
+  margin: 0;
+  padding: 0 0.875rem;
+  background: rgb(255 255 255 / 85%);
+  color: #a8360a;
+  font-weight: bold;
+}
+
+.shaking {
+  animation: shake 0.12s linear 5;
+}
+
+@keyframes shake {
+  20% {
+    translate: -8px 3px;
+  }
+
+  40% {
+    translate: 8px -3px;
+  }
+
+  60% {
+    translate: -6px -2px;
+  }
+
+  80% {
+    translate: 6px 2px;
+  }
+}
+
+.heartbeat {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  background: rgb(20 10 40 / 35%);
+  pointer-events: none;
+}
+
+.heartbeat svg {
+  width: 12rem;
+  filter: drop-shadow(0 10px 24px rgb(180 0 40 / 55%));
+  animation: beat 0.8s ease-in-out infinite;
+}
+
+.heartbeat p {
+  margin: 0;
+  padding: 0.625rem 1.25rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 92%);
+  color: #8a1022;
+  font-size: 1.125rem;
+  font-weight: bold;
+}
+
+@keyframes beat {
+  15% {
+    scale: 1.25;
+  }
+
+  30% {
+    scale: 1;
+  }
+
+  45% {
+    scale: 1.15;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shaking {
+    animation: none;
+    outline: 4px solid #ff8c1a;
+  }
+
+  .heartbeat svg {
+    animation: none;
+  }
 }
 
 .replies {
@@ -252,6 +370,10 @@
 
   .offline {
     display: none;
+  }
+
+  .emoticons {
+    margin-left: 0;
   }
 
   .messages {
