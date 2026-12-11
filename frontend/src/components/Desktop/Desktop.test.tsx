@@ -12,6 +12,9 @@ const PROMPT = 'C:\\Documents and Settings\\Mayleth>'
 
 const icon = (name: string) => within(screen.getByRole('main')).getAllByRole('button', { name })[0]
 
+const taskbarButton = (name: string) =>
+  within(screen.getByRole('group', { name: 'Ventanas abiertas' })).getByRole('button', { name })
+
 function runInTerminal(command: string) {
   fireEvent.click(icon('Símbolo del sistema'))
   const input = screen.getByLabelText<HTMLInputElement>(PROMPT)
@@ -242,5 +245,68 @@ describe('Desktop', () => {
 
     expect(screen.getByLabelText('Dirección')).toHaveValue('C:\\Proyectos\\')
     vi.useRealTimers()
+  })
+
+  it('lists_the_open_windows_in_the_taskbar', () => {
+    vi.mocked(fetchProjects).mockReturnValue(new Promise(() => {}))
+    render(<Desktop />)
+    fireEvent.click(icon('Proyectos'))
+    fireEvent.click(icon('Contacta conmigo'))
+
+    expect(taskbarButton('Proyectos')).toHaveAttribute('aria-pressed', 'false')
+    expect(taskbarButton('Contacta conmigo')).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('brings_a_window_to_the_front_when_it_is_pressed', () => {
+    vi.mocked(fetchProjects).mockReturnValue(new Promise(() => {}))
+    render(<Desktop />)
+    fireEvent.click(icon('Proyectos'))
+    fireEvent.click(icon('Contacta conmigo'))
+
+    fireEvent.pointerDown(screen.getByRole('region', { name: 'Proyectos' }))
+
+    expect(taskbarButton('Proyectos')).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('minimizes_a_window_and_keeps_its_taskbar_button', () => {
+    vi.mocked(fetchProjects).mockReturnValue(new Promise(() => {}))
+    render(<Desktop />)
+    fireEvent.click(icon('Proyectos'))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Minimizar' }))
+
+    expect(screen.queryByRole('region', { name: 'Proyectos' })).not.toBeInTheDocument()
+    expect(taskbarButton('Proyectos')).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  it('restores_a_minimized_window_from_the_taskbar', () => {
+    vi.mocked(fetchProjects).mockReturnValue(new Promise(() => {}))
+    render(<Desktop />)
+    fireEvent.click(icon('Proyectos'))
+    fireEvent.click(screen.getByRole('button', { name: 'Minimizar' }))
+
+    fireEvent.click(taskbarButton('Proyectos'))
+
+    expect(screen.getByRole('region', { name: 'Proyectos' })).toHaveFocus()
+  })
+
+  it('minimizes_the_active_window_from_the_taskbar', () => {
+    vi.mocked(fetchProjects).mockReturnValue(new Promise(() => {}))
+    render(<Desktop />)
+    fireEvent.click(icon('Proyectos'))
+
+    fireEvent.click(taskbarButton('Proyectos'))
+
+    expect(screen.queryByRole('region', { name: 'Proyectos' })).not.toBeInTheDocument()
+  })
+
+  it('keeps_a_minimized_terminal_history', () => {
+    render(<Desktop />)
+    runInTerminal('help')
+    fireEvent.click(screen.getByRole('button', { name: 'Minimizar' }))
+
+    fireEvent.click(taskbarButton(TERMINAL))
+
+    expect(screen.getByText(`${PROMPT}help`)).toBeInTheDocument()
   })
 })
