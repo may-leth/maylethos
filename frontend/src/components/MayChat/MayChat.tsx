@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import photo from '../../assets/mayleth.webp'
 import {
   CONTACT_EMAIL,
   type ChatMessage,
@@ -10,7 +11,6 @@ import {
   WELCOME,
 } from '../../content/chat.ts'
 import Emoticon from '../Emoticon/Emoticon.tsx'
-import DuckIcon from '../Icons/DuckIcon.tsx'
 import styles from './MayChat.module.css'
 
 type MayChatProps = {
@@ -47,7 +47,7 @@ function MayChat({ onOpenContact }: MayChatProps) {
     <div className={styles.chat}>
       <aside className={styles.contacts} aria-label="Contactos">
         <div className={styles.profile}>
-          <DuckIcon className={styles.avatar} />
+          <img className={styles.avatar} src={photo} alt="" width="56" height="56" />
           <div className={styles.profileText}>
             <strong>{PROFILE.name}</strong>
             <span className={styles.available}>Disponible</span>
