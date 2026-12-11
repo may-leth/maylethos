@@ -1,10 +1,35 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import Taskbar from './Taskbar.tsx'
+import Taskbar, { type TaskbarWindow } from './Taskbar.tsx'
+
+type Id = 'projects' | 'contact'
+
+const WINDOWS: TaskbarWindow<Id>[] = [
+  { id: 'projects', title: 'Proyectos', icon: null, active: false },
+  { id: 'contact', title: 'Contacta conmigo', icon: null, active: true },
+]
+
+function renderTaskbar({
+  windows = [] as TaskbarWindow<Id>[],
+  muted = false,
+  onSelectWindow = vi.fn(),
+  onToggleMute = vi.fn(),
+} = {}) {
+  render(
+    <Taskbar
+      windows={windows}
+      muted={muted}
+      onSelectWindow={onSelectWindow}
+      onToggleMute={onToggleMute}
+    />,
+  )
+}
+
+const openWindows = () => within(screen.getByRole('group', { name: 'Ventanas abiertas' }))
 
 describe('Taskbar', () => {
   it('offers_to_mute_when_the_sound_is_on', () => {
-    render(<Taskbar muted={false} onToggleMute={vi.fn()} />)
+    renderTaskbar()
 
     expect(screen.getByRole('button', { name: 'Silenciar sonido' })).toHaveAttribute(
       'aria-pressed',
@@ -13,7 +38,7 @@ describe('Taskbar', () => {
   })
 
   it('offers_to_unmute_when_the_sound_is_off', () => {
-    render(<Taskbar muted onToggleMute={vi.fn()} />)
+    renderTaskbar({ muted: true })
 
     expect(screen.getByRole('button', { name: 'Activar sonido' })).toHaveAttribute(
       'aria-pressed',
@@ -23,10 +48,32 @@ describe('Taskbar', () => {
 
   it('toggles_the_sound_when_clicked', () => {
     const onToggleMute = vi.fn()
-    render(<Taskbar muted={false} onToggleMute={onToggleMute} />)
+    renderTaskbar({ onToggleMute })
 
     fireEvent.click(screen.getByRole('button', { name: 'Silenciar sonido' }))
 
     expect(onToggleMute).toHaveBeenCalledOnce()
+  })
+
+  it('shows_a_button_per_open_window_with_the_active_one_pressed', () => {
+    renderTaskbar({ windows: WINDOWS })
+
+    expect(openWindows().getByRole('button', { name: 'Proyectos' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    )
+    expect(openWindows().getByRole('button', { name: 'Contacta conmigo' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+  })
+
+  it('selects_a_window_when_its_button_is_clicked', () => {
+    const onSelectWindow = vi.fn()
+    renderTaskbar({ windows: WINDOWS, onSelectWindow })
+
+    fireEvent.click(openWindows().getByRole('button', { name: 'Proyectos' }))
+
+    expect(onSelectWindow).toHaveBeenCalledWith('projects')
   })
 })

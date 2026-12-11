@@ -10,6 +10,7 @@ type Reply = {
 }
 
 type DuckHelperProps = {
+  hideOnSmallScreens: boolean
   onOpenProjects: () => void
   onOpenTerminal: () => void
   onOpenContact: () => void
@@ -20,6 +21,7 @@ type DuckHelperProps = {
 const SEEN_KEY = 'maylethos:duck-seen'
 
 function DuckHelper({
+  hideOnSmallScreens,
   onOpenProjects,
   onOpenTerminal,
   onOpenContact,
@@ -86,7 +88,11 @@ function DuckHelper({
   ]
 
   return (
-    <div className={styles.helper}>
+    <div
+      className={
+        hideOnSmallScreens ? `${styles.helper} ${styles.hideOnSmallScreens}` : styles.helper
+      }
+    >
       {open && (
         <div className={styles.bubble} aria-live="polite">
           <p className={styles.text}>{reply ? reply.text : '¡Cuac! ¿Qué te enseño?'}</p>
