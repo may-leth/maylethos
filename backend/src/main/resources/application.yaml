@@ -55,6 +55,12 @@ maylethos:
     notification-recipient: ${CONTACT_NOTIFICATION_RECIPIENT:inbox@maylethos.local}
     notification-sender: ${CONTACT_NOTIFICATION_SENDER:noreply@maylethos.local}
     retention: 30d
+  buzz:
+    max-per-client: 3
+    client-window: 1h
+    max-per-day: 20
+    notification-recipient: ${CONTACT_NOTIFICATION_RECIPIENT:inbox@maylethos.local}
+    notification-sender: ${CONTACT_NOTIFICATION_SENDER:noreply@maylethos.local}
 
 management:
   endpoint:
