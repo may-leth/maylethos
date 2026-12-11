@@ -1,4 +1,4 @@
-package io.github.mayleth.maylethos.contact;
+package io.github.mayleth.maylethos.shared;
 
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.RedisScript;
@@ -12,8 +12,7 @@ import java.util.HexFormat;
 import java.util.List;
 
 @Component
-class ContactRateLimiter {
-    private static final String KEY_PREFIX = "contact:rate:";
+public class RateLimiter {
 
     @SuppressWarnings("rawtypes")
     private static final RedisScript<List> COUNT_AND_EXPIRE = RedisScript.of("""
@@ -25,20 +24,18 @@ class ContactRateLimiter {
         """, List.class);
 
     private final StringRedisTemplate redis;
-    private final ContactProperties properties;
 
-    ContactRateLimiter(StringRedisTemplate redis, ContactProperties properties) {
+    public RateLimiter(StringRedisTemplate redis) {
         this.redis = redis;
-        this.properties = properties;
     }
 
-    void acquire(String clientIp) {
-        List<?> result = redis.execute(COUNT_AND_EXPIRE, List.of(KEY_PREFIX + hash(clientIp)),
-            String.valueOf(properties.rateLimitWindow().toSeconds()));
+    public void acquire(String scope, String identifier, int maxRequests, Duration window) {
+        String key = scope + ":rate:" + hash(identifier);
+        List<?> result = redis.execute(COUNT_AND_EXPIRE, List.of(key), String.valueOf(window.toSeconds()));
         long count = (Long) result.get(0);
         long secondsLeft = (Long) result.get(1);
-        if (count > properties.maxMessagesPerWindow()){
-            throw new ContactRateLimitExceededException(Duration.ofSeconds(secondsLeft));
+        if (count > maxRequests) {
+            throw new RateLimitExceededException(Duration.ofSeconds(secondsLeft));
         }
     }
 
