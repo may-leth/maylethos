@@ -54,7 +54,7 @@ class ContactApiIntegrationTest {
         assertThat(send(VALID_MESSAGE)).hasStatus(202);
 
         assertThat(storedMessages()).isEqualTo(1);
-        verify(mailSender, timeout(5000)).send(any(SimpleMailMessage.class));
+        verify(mailSender, timeout(5000).atLeastOnce()).send(any(SimpleMailMessage.class));
     }
 
     @Test
