@@ -10,6 +10,7 @@ export type Reply = {
   text: string
   emoticon?: EmoticonName
   showsContact?: boolean
+  showsGame?: boolean
 }
 
 export type ChatMessage = Reply & { author: Speaker }
@@ -49,6 +50,7 @@ type ChatContent = {
     orLeaveMessage: string
     openContact: string
     heartbeat: string
+    playBugsweeper: string
   }
   welcome: ChatMessage[]
   generalReplies: QuickReply[]
@@ -102,6 +104,7 @@ const ES: ChatContent = {
     orLeaveMessage: 'o déjame un mensaje:',
     openContact: 'Abrir Contacta conmigo',
     heartbeat: 'Así late Document Heartbeat',
+    playBugsweeper: 'Jugar al Buscabugs',
   },
   welcome: [
     {
@@ -261,7 +264,7 @@ const ES: ChatContent = {
     wink: 'jejeje, veo que vas pillando el rollo xd',
     heart: '¿lo has sentido? así late Document Heartbeat ❤️',
     duck: '¡cuac! ese es mi favorito',
-    bomb: 'uy uy uy… el Buscabugs aún está en obras. Vuelve pronto',
+    bomb: '¡boom! ¿te atreves con el Buscabugs? 💣',
   },
   buzzNotices: {
     sent: 'Has enviado un zumbido. A Mayleth le ha llegado un aviso al correo.',
@@ -307,6 +310,7 @@ const EN: ChatContent = {
     orLeaveMessage: 'or leave me a message:',
     openContact: 'Open Contact me',
     heartbeat: 'This is how Document Heartbeat beats',
+    playBugsweeper: 'Play Bugsweeper',
   },
   welcome: [
     {
@@ -466,7 +470,7 @@ const EN: ChatContent = {
     wink: 'hehe, I see you’re getting the hang of it lol',
     heart: 'did you feel that? that’s how Document Heartbeat beats ❤️',
     duck: 'quack! that’s my favourite',
-    bomb: 'uh-oh… Bugsweeper is still under construction. Come back soon',
+    bomb: 'boom! fancy a round of Bugsweeper? 💣',
   },
   buzzNotices: {
     sent: 'You sent a nudge. Mayleth just got an email about it.',
