@@ -295,4 +295,14 @@ describe('MayChat', () => {
     expect(screen.getByRole('button', { name: 'Open Contact me' })).toBeInTheDocument()
     localStorage.clear()
   })
+
+  it('invites_to_play_bugsweeper_after_the_bomb', () => {
+    const onOpenBugsweeper = vi.fn()
+    render(<MayChat onOpenContact={vi.fn()} onOpenBugsweeper={onOpenBugsweeper} />)
+
+    fireEvent.click(emoticon('bomba'))
+    fireEvent.click(screen.getByRole('button', { name: 'Jugar al Buscabugs' }))
+
+    expect(onOpenBugsweeper).toHaveBeenCalledOnce()
+  })
 })

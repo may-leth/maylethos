@@ -382,4 +382,22 @@ describe('Desktop', () => {
 
     expect(playChatSound).not.toHaveBeenCalled()
   })
+
+  it('opens_bugsweeper_from_its_icon', () => {
+    render(<Desktop />)
+
+    fireEvent.click(icon('Buscabugs'))
+
+    expect(screen.getByRole('region', { name: 'Buscabugs' })).toBeInTheDocument()
+  })
+
+  it('opens_bugsweeper_from_the_maychat_bomb', () => {
+    render(<Desktop />)
+    fireEvent.click(icon('MayChat'))
+
+    fireEvent.click(screen.getByRole('button', { name: 'bomba' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Jugar al Buscabugs' }))
+
+    expect(screen.getByRole('region', { name: 'Buscabugs' })).toHaveFocus()
+  })
 })
