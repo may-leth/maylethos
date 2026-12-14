@@ -1,0 +1,159 @@
+.game {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  background: #ece9d8;
+  font-size: 0.875rem;
+}
+
+.panel {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: min(100%, 22rem);
+  align-self: center;
+  box-sizing: border-box;
+  padding: 0.375rem 0.625rem;
+  border: 3px inset #f0f0f0;
+  background: #c0c0c0;
+}
+
+.counter {
+  min-width: 3.5ch;
+  padding: 0 0.375rem;
+  background: #000;
+  color: #ff3030;
+  font-family: 'Courier New', monospace;
+  font-size: 1.75rem;
+  font-weight: bold;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.face {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 3px outset #f0f0f0;
+  background: #d4d0c8;
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+.face:active {
+  border-style: inset;
+}
+
+.face:focus-visible {
+  outline: 1px dotted #000;
+  outline-offset: -6px;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  width: min(100%, 22rem);
+  align-self: center;
+  box-sizing: border-box;
+  border: 3px inset #f0f0f0;
+}
+
+.cell {
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 0;
+  border: 3px outset #f0f0f0;
+  background: #d4d0c8;
+  font: inherit;
+  font-size: 1.0625rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.cell:focus-visible {
+  outline: 2px solid #0b2f6b;
+  outline-offset: -3px;
+}
+
+.revealed {
+  border: 1px solid #9a9a9a;
+  background: #e4e1d9;
+  cursor: default;
+}
+
+.hit {
+  background: #ff6b6b;
+}
+
+.flag {
+  color: #d00000;
+}
+
+.near1 {
+  color: #0000ff;
+}
+
+.near2 {
+  color: #007a00;
+}
+
+.near3 {
+  color: #e00000;
+}
+
+.near4 {
+  color: #00007b;
+}
+
+.near5 {
+  color: #7b0000;
+}
+
+.near6 {
+  color: #007b7b;
+}
+
+.near7 {
+  color: #000;
+}
+
+.near8 {
+  color: #7b7b7b;
+}
+
+.flagMode {
+  width: min(100%, 22rem);
+  min-height: 44px;
+  align-self: center;
+  border: 2px solid #003c74;
+  border-radius: 6px;
+  background: linear-gradient(#fff, #ece9d8);
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.flagMode[aria-pressed='true'] {
+  background: linear-gradient(#ffe9e4, #ffc2b5);
+  color: #7a1500;
+}
+
+.flagMode:focus-visible {
+  outline: 1px dotted #000;
+  outline-offset: -5px;
+}
+
+.result {
+  min-height: 1.45em;
+  margin: 0;
+  line-height: 1.45;
+}
+
+.hint {
+  margin: 0;
+  color: #444;
+  line-height: 1.45;
+}

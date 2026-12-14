@@ -148,4 +148,47 @@ export const en: Texts = {
     decisions: 'My decisions',
     outcome: 'The outcome',
   },
+  bugsweeper: {
+    bugsLeft: 'Bugs left',
+    seconds: 'Seconds',
+    newGame: 'New game',
+    board: '9 by 9 board',
+    cell: (row: number, column: number, state: string) => `Row ${row}, column ${column}: ${state}`,
+    hidden: 'hidden',
+    flagged: 'flag',
+    empty: 'empty',
+    bug: 'bug',
+    near: (bugs: number) => `${bugs} ${bugs === 1 ? 'bug' : 'bugs'} nearby`,
+    flagMode: '⚑ Flag mode',
+    hint: 'Click to reveal; right-click or flag mode to mark. Every bug you hit shows you how I’d fix it.',
+    hit: '🐛 You hit a bug! Here’s how I’d fix it:',
+    won: '😎 Clean code! You found all 10 bugs.',
+    skills: [
+      { name: 'Curiosity', fact: 'As a kid I used to open up computers to see what was inside.' },
+      {
+        name: 'Active listening',
+        fact: 'I come from psychology, and truly listening comes first.',
+      },
+      { name: 'Teamwork', fact: 'I’m part of the VLCTechFest organising team.' },
+      {
+        name: 'Adaptability',
+        fact: 'I went from psychology to backend and I’m loving every bit of it.',
+      },
+      {
+        name: 'Assertive communication',
+        fact: 'Working with people taught me to say things clearly and with care.',
+      },
+      {
+        name: 'Continuous learning',
+        fact: 'I started on my own, then did a bootcamp, and now I’m taking an OOP course in Java.',
+      },
+      {
+        name: 'Analytical thinking',
+        fact: 'If I don’t get something, I turn it into pseudocode on paper.',
+      },
+      { name: 'Good humour', fact: 'I laugh easily, even in front of a bug.' },
+      { name: 'Imagination', fact: 'I read tons of fantasy.' },
+      { name: 'Passion for backend', fact: 'Java is my favourite language.' },
+    ],
+  },
 }
