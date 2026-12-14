@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { pickJoke } from '../../content/jokes.ts'
+import { useTexts } from '../../i18n/useTexts.ts'
 import { readStored, writeStored } from '../../storage/safeStorage.ts'
 import DuckIcon from '../Icons/DuckIcon.tsx'
 import styles from './DuckHelper.module.css'
@@ -28,6 +29,7 @@ function DuckHelper({
   onTeach,
   onQuack,
 }: DuckHelperProps) {
+  const texts = useTexts()
   const [open, setOpen] = useState(() => readStored(SEEN_KEY) === null)
   const [reply, setReply] = useState<Reply | null>(null)
 
@@ -52,38 +54,25 @@ function DuckHelper({
 
   const options = [
     {
-      label: 'Ver sus proyectos',
-      run: () => inform('Abriendo Proyectos... Pulsa uno y te lo cuento todo.', onOpenProjects),
+      label: texts.duck.projects,
+      run: () => inform(texts.duck.projectsReply, onOpenProjects),
     },
     {
-      label: 'Abrir la terminal',
-      run: () =>
-        inform(
-          'Prueba a escribir: sudo contratar-mayleth. Funciona, te lo prometo.',
-          onOpenTerminal,
-        ),
+      label: texts.duck.terminal,
+      run: () => inform(texts.duck.terminalReply, onOpenTerminal),
     },
     {
-      label: 'Escribirle',
-      run: () =>
-        inform(
-          'Abriendo Contacta conmigo. Mayleth contesta rápido, palabra de pato.',
-          onOpenContact,
-        ),
+      label: texts.duck.contact,
+      run: () => inform(texts.duck.contactReply, onOpenContact),
     },
-    { label: 'Cuéntame algo', run: tellJoke },
+    { label: texts.duck.joke, run: tellJoke },
     {
-      label: 'Enséñame una frase',
-      run: () =>
-        inform('¡Cuac! Escríbela y se la paso a Mayleth. Si le gusta, la aprendo.', onTeach),
+      label: texts.duck.teach,
+      run: () => inform(texts.duck.teachReply, onTeach),
     },
     {
-      label: 'Ahora no',
-      run: () =>
-        setReply({
-          kind: 'goodbye',
-          text: 'Vale, me quedo aquí flotando. Si me necesitas, haz clic en mí.',
-        }),
+      label: texts.duck.later,
+      run: () => setReply({ kind: 'goodbye', text: texts.duck.laterReply }),
     },
   ]
 
@@ -95,7 +84,7 @@ function DuckHelper({
     >
       {open && (
         <div className={styles.bubble} aria-live="polite">
-          <p className={styles.text}>{reply ? reply.text : '¡Cuac! ¿Qué te enseño?'}</p>
+          <p className={styles.text}>{reply ? reply.text : texts.duck.hello}</p>
           {reply === null && (
             <div className={styles.options}>
               {options.map(({ label, run }) => (
@@ -109,11 +98,11 @@ function DuckHelper({
             <div className={styles.actions}>
               {reply.kind === 'joke' && (
                 <button type="button" className={styles.option} onClick={tellJoke}>
-                  Otra
+                  {texts.duck.anotherJoke}
                 </button>
               )}
               <button type="button" className={styles.option} onClick={() => setReply(null)}>
-                ‹ Más opciones
+                {texts.duck.moreOptions}
               </button>
             </div>
           )}
@@ -122,7 +111,7 @@ function DuckHelper({
       <button
         type="button"
         className={styles.duck}
-        aria-label="Patito ayudante"
+        aria-label={texts.duck.name}
         aria-expanded={open}
         onClick={toggle}
       >

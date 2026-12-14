@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react'
+import { useTexts } from '../../i18n/useTexts.ts'
 import styles from './Emoticon.module.css'
 
 export type EmoticonName = 'mailbox' | 'smile' | 'wink' | 'heart' | 'duck' | 'bomb'
 
-const EMOTICONS: Record<EmoticonName, { label: string; shape: ReactNode }> = {
+const EMOTICONS: Record<EmoticonName, { shape: ReactNode }> = {
   mailbox: {
-    label: 'buzón',
     shape: (
       <>
         <rect x="9" y="12" width="2" height="7" fill="#8b5a2b" />
@@ -16,7 +16,6 @@ const EMOTICONS: Record<EmoticonName, { label: string; shape: ReactNode }> = {
     ),
   },
   smile: {
-    label: 'sonrisa',
     shape: (
       <>
         <circle cx="10" cy="10" r="9" fill="#ffd83b" stroke="#c79a00" />
@@ -33,7 +32,6 @@ const EMOTICONS: Record<EmoticonName, { label: string; shape: ReactNode }> = {
     ),
   },
   wink: {
-    label: 'guiño',
     shape: (
       <>
         <circle cx="10" cy="10" r="9" fill="#ffd83b" stroke="#c79a00" />
@@ -50,7 +48,6 @@ const EMOTICONS: Record<EmoticonName, { label: string; shape: ReactNode }> = {
     ),
   },
   heart: {
-    label: 'corazón',
     shape: (
       <path
         d="M10 17s-7-4.3-7-9a3.8 3.8 0 0 1 7-2 3.8 3.8 0 0 1 7 2c0 4.7-7 9-7 9z"
@@ -60,7 +57,6 @@ const EMOTICONS: Record<EmoticonName, { label: string; shape: ReactNode }> = {
     ),
   },
   duck: {
-    label: 'pato',
     shape: (
       <>
         <ellipse cx="11" cy="14" rx="7" ry="4.5" fill="#ffd83b" />
@@ -72,7 +68,6 @@ const EMOTICONS: Record<EmoticonName, { label: string; shape: ReactNode }> = {
     ),
   },
   bomb: {
-    label: 'bomba',
     shape: (
       <>
         <circle cx="9" cy="12" r="7" fill="#2b2b2b" stroke="#000" />
@@ -89,7 +84,8 @@ type EmoticonProps = {
 }
 
 function Emoticon({ name }: EmoticonProps) {
-  const { label, shape } = EMOTICONS[name]
+  const { shape } = EMOTICONS[name]
+  const label = useTexts().emoticons[name]
 
   return (
     <svg className={styles.emoticon} viewBox="0 0 20 20" role="img" aria-label={label}>

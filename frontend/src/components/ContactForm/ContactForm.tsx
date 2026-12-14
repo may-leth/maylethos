@@ -1,5 +1,6 @@
 import { type FormEvent, useId, useState } from 'react'
 import { sendContactMessage } from '../../api/contact.ts'
+import { useTexts } from '../../i18n/useTexts.ts'
 import a11y from '../../styles/a11y.module.css'
 import styles from './ContactForm.module.css'
 
@@ -25,6 +26,7 @@ type ContactFormProps = {
 function ContactForm({ defaultSubject, onSent, onDiscard }: ContactFormProps) {
   const [state, setState] = useState<State>({ status: 'idle' })
   const id = useId()
+  const texts = useTexts()
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -53,11 +55,11 @@ function ContactForm({ defaultSubject, onSent, onDiscard }: ContactFormProps) {
   }
 
   return (
-    <form className={styles.form} aria-label="Nuevo mensaje para Mayleth" onSubmit={handleSubmit}>
+    <form className={styles.form} aria-label={texts.contactForm.label} onSubmit={handleSubmit}>
       <div className={styles.fields}>
-        <span>Para:</span>
+        <span>{texts.mailbox.to}</span>
         <span className={styles.recipient}>Mayleth</span>
-        <label htmlFor={`${id}-name`}>Tu nombre:</label>
+        <label htmlFor={`${id}-name`}>{texts.contactForm.name}</label>
         <input
           id={`${id}-name`}
           className={styles.input}
@@ -67,7 +69,8 @@ function ContactForm({ defaultSubject, onSent, onDiscard }: ContactFormProps) {
           autoComplete="name"
         />
         <label htmlFor={`${id}-email`}>
-          De:<span className={a11y.visuallyHidden}> tu email</span>
+          {texts.mailbox.from}
+          <span className={a11y.visuallyHidden}> {texts.contactForm.yourEmail}</span>
         </label>
         <input
           id={`${id}-email`}
@@ -77,9 +80,9 @@ function ContactForm({ defaultSubject, onSent, onDiscard }: ContactFormProps) {
           required
           maxLength={254}
           autoComplete="email"
-          placeholder="tu email"
+          placeholder={texts.contactForm.yourEmail}
         />
-        <label htmlFor={`${id}-subject`}>Asunto:</label>
+        <label htmlFor={`${id}-subject`}>{texts.mailbox.subject}</label>
         <input
           id={`${id}-subject`}
           className={styles.input}
@@ -89,7 +92,7 @@ function ContactForm({ defaultSubject, onSent, onDiscard }: ContactFormProps) {
         />
       </div>
       <label htmlFor={`${id}-message`} className={a11y.visuallyHidden}>
-        Mensaje
+        {texts.contactForm.message}
       </label>
       <textarea
         id={`${id}-message`}
@@ -102,22 +105,19 @@ function ContactForm({ defaultSubject, onSent, onDiscard }: ContactFormProps) {
       />
       <div className={styles.trap} aria-hidden="true">
         <label>
-          Deja este campo vacío
+          {texts.contactForm.trap}
           <input name="website" tabIndex={-1} autoComplete="off" />
         </label>
       </div>
-      <p className={styles.privacy}>
-        Solo uso tus datos para responderte y los borro a los 30 días.
-      </p>
+      <p className={styles.privacy}>{texts.contactForm.privacy}</p>
       {state.status === 'rate-limited' && (
         <p role="alert" className={styles.problem}>
-          Has enviado varios mensajes seguidos. Podrás volver a escribir en{' '}
-          {state.retryAfterMinutes} {state.retryAfterMinutes === 1 ? 'minuto' : 'minutos'}.
+          {texts.contactForm.rateLimited(state.retryAfterMinutes)}
         </p>
       )}
       {state.status === 'error' && (
         <p role="alert" className={styles.problem}>
-          No se ha podido enviar el mensaje. Inténtalo de nuevo en un rato.
+          {texts.contactForm.error}
         </p>
       )}
       <div className={styles.actions}>
@@ -126,10 +126,10 @@ function ContactForm({ defaultSubject, onSent, onDiscard }: ContactFormProps) {
           className={`${styles.button} ${styles.primary}`}
           disabled={state.status === 'sending'}
         >
-          {state.status === 'sending' ? 'Enviando…' : 'Enviar'}
+          {state.status === 'sending' ? texts.contactForm.sending : texts.contactForm.send}
         </button>
         <button type="button" className={styles.button} onClick={onDiscard}>
-          Descartar
+          {texts.contactForm.discard}
         </button>
       </div>
     </form>

@@ -1,5 +1,6 @@
 import { type CSSProperties, type ReactNode, useEffect, useId, useRef, useState } from 'react'
 import { useDragOffset } from '../../hooks/useDragOffset.ts'
+import { useTexts } from '../../i18n/useTexts.ts'
 import styles from './Window.module.css'
 
 type WindowProps = {
@@ -13,6 +14,7 @@ type WindowProps = {
 
 function Window({ title, icon, active = true, onMinimize, onClose, children }: WindowProps) {
   const titleId = useId()
+  const texts = useTexts()
   const windowRef = useRef<HTMLElement>(null)
   const [opener] = useState(() => document.activeElement as HTMLElement)
   const { offset, dragHandlers } = useDragOffset()
@@ -43,7 +45,7 @@ function Window({ title, icon, active = true, onMinimize, onClose, children }: W
         <button
           type="button"
           className={styles.back}
-          aria-label="Volver al escritorio"
+          aria-label={texts.window.back}
           onClick={onClose}
         >
           <svg viewBox="0 0 10 10" aria-hidden="true">
@@ -58,7 +60,7 @@ function Window({ title, icon, active = true, onMinimize, onClose, children }: W
           <button
             type="button"
             className={styles.minimize}
-            aria-label="Minimizar"
+            aria-label={texts.window.minimize}
             onClick={onMinimize}
           >
             <svg viewBox="0 0 10 10" aria-hidden="true">
@@ -66,7 +68,12 @@ function Window({ title, icon, active = true, onMinimize, onClose, children }: W
             </svg>
           </button>
         )}
-        <button type="button" className={styles.close} aria-label="Cerrar" onClick={onClose}>
+        <button
+          type="button"
+          className={styles.close}
+          aria-label={texts.window.close}
+          onClick={onClose}
+        >
           <svg viewBox="0 0 10 10" aria-hidden="true">
             <path d="M1 1l8 8M9 1L1 9" />
           </svg>

@@ -3,6 +3,7 @@ import { CV_FILES } from '../../content/chat.ts'
 import { useMutePreference } from '../../hooks/useMutePreference.ts'
 import { useTemporaryFlag } from '../../hooks/useTemporaryFlag.ts'
 import { useWindowManager } from '../../hooks/useWindowManager.ts'
+import { useTexts } from '../../i18n/useTexts.ts'
 import { type ChatSound, playChatSound } from '../../sound/chat.ts'
 import { playQuack } from '../../sound/quack.ts'
 import a11y from '../../styles/a11y.module.css'
@@ -26,26 +27,22 @@ import styles from './Desktop.module.css'
 type WindowId = 'projects' | 'contact' | 'chat' | 'terminal'
 
 type WindowInfo = {
-  title: string
   icon: ReactNode
   wide: boolean
 }
 
 const WINDOWS: Record<WindowId, WindowInfo> = {
-  projects: { title: 'Proyectos', icon: <FolderIcon />, wide: false },
-  contact: { title: 'Contacta conmigo', icon: <EnvelopeIcon />, wide: true },
-  chat: { title: 'MayChat', icon: <MayChatIcon />, wide: true },
-  terminal: {
-    title: 'C:\\WINDOWS\\system32\\cmd.exe - ssh mayleth@portfolio',
-    icon: <TerminalIcon />,
-    wide: true,
-  },
+  projects: { icon: <FolderIcon />, wide: false },
+  contact: { icon: <EnvelopeIcon />, wide: true },
+  chat: { icon: <MayChatIcon />, wide: true },
+  terminal: { icon: <TerminalIcon />, wide: true },
 }
 
 const QUACK_DURATION_MS = 3200
-const DUCK_PHRASE_SUBJECT = 'Frase para el pato'
+const TERMINAL_TITLE = 'C:\\WINDOWS\\system32\\cmd.exe - ssh mayleth@portfolio'
 
 function Desktop() {
+  const texts = useTexts()
   const windows = useWindowManager<WindowId>()
   const [quacking, quack] = useTemporaryFlag(QUACK_DURATION_MS)
   const [muted, toggleMute] = useMutePreference()
@@ -79,6 +76,10 @@ function Desktop() {
     quack()
   }
 
+  function titleOf(id: WindowId) {
+    return id === 'terminal' ? TERMINAL_TITLE : texts.windows[id]
+  }
+
   function contentOf(id: WindowId) {
     switch (id) {
       case 'projects':
@@ -109,16 +110,16 @@ function Desktop() {
       <main className={styles.workspace}>
         <h1 className={a11y.visuallyHidden}>MaylethOS XP</h1>
         <div className={styles.icons}>
-          <DesktopIcon label="Proyectos" onOpen={() => openProjects()}>
+          <DesktopIcon label={texts.windows.projects} onOpen={() => openProjects()}>
             <FolderIcon />
           </DesktopIcon>
-          <DesktopIcon label="Contacta conmigo" onOpen={() => openContact()}>
+          <DesktopIcon label={texts.windows.contact} onOpen={() => openContact()}>
             <EnvelopeIcon />
           </DesktopIcon>
-          <DesktopIcon label="MayChat" onOpen={() => windows.open('chat')}>
+          <DesktopIcon label={texts.windows.chat} onOpen={() => windows.open('chat')}>
             <MayChatIcon />
           </DesktopIcon>
-          <DesktopIcon label="Símbolo del sistema" onOpen={() => windows.open('terminal')}>
+          <DesktopIcon label={texts.windows.terminal} onOpen={() => windows.open('terminal')}>
             <TerminalIcon />
           </DesktopIcon>
           {CV_FILES.map(({ label, lang, href }) => (
@@ -132,7 +133,7 @@ function Desktop() {
           onOpenProjects={() => openProjects()}
           onOpenTerminal={() => windows.open('terminal')}
           onOpenContact={() => openContact()}
-          onTeach={() => openContact(DUCK_PHRASE_SUBJECT)}
+          onTeach={() => openContact(texts.duck.teachSubject)}
           onQuack={quackOutLoud}
         />
         {windows.windows.map(({ id, minimized, cascade }, index) => (
@@ -145,7 +146,7 @@ function Desktop() {
             onFocus={() => windows.focus(id)}
           >
             <Window
-              title={WINDOWS[id].title}
+              title={titleOf(id)}
               icon={WINDOWS[id].icon}
               active={id === windows.active}
               onMinimize={() => windows.minimize(id)}
@@ -160,7 +161,7 @@ function Desktop() {
       <Taskbar
         windows={windows.windows.map(({ id }) => ({
           id,
-          title: WINDOWS[id].title,
+          title: titleOf(id),
           icon: WINDOWS[id].icon,
           active: id === windows.active,
         }))}
