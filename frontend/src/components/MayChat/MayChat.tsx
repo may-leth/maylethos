@@ -18,6 +18,7 @@ import {
 import { useTemporaryFlag } from '../../hooks/useTemporaryFlag.ts'
 import type { ChatSound } from '../../sound/chat.ts'
 import Emoticon from '../Emoticon/Emoticon.tsx'
+import DuckIcon from '../Icons/DuckIcon.tsx'
 import styles from './MayChat.module.css'
 
 type MayChatProps = {
@@ -172,6 +173,10 @@ function MayChat({ onOpenContact, onSound, onQuack }: MayChatProps) {
         <ol ref={messagesRef} className={styles.messages} aria-live="polite">
           {messages.map((message, index) => (
             <li key={index} className={styles.message}>
+              {message.author === 'Mayleth' && (
+                <img className={styles.messageAvatar} src={photo} alt="" width="28" height="28" />
+              )}
+              {message.author === 'El pato' && <DuckIcon className={styles.messageAvatar} />}
               <span className={message.author === 'Tú' ? styles.visitor : styles.author}>
                 {message.author} dice:
               </span>

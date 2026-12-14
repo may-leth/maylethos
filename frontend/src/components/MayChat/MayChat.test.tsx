@@ -34,6 +34,25 @@ describe('MayChat', () => {
     ).toBeInTheDocument()
   })
 
+  it('shows_the_avatar_of_whoever_writes', () => {
+    render(<MayChat onOpenContact={vi.fn()} />)
+    fireEvent.click(contact(/El pato/))
+    fireEvent.click(reply('¿Quién eres?'))
+
+    const [duckGreeting, question] = screen.getAllByRole('listitem').slice(-3)
+
+    expect(duckGreeting.querySelector('svg')).toBeInTheDocument()
+    expect(question.querySelector('img, svg')).not.toBeInTheDocument()
+  })
+
+  it('shows_mayleths_photo_next_to_her_messages', () => {
+    render(<MayChat onOpenContact={vi.fn()} />)
+
+    const welcome = screen.getByText(/holaaa!!/).closest('li')!
+
+    expect(welcome.querySelector('img')).toBeInTheDocument()
+  })
+
   it('offers_the_general_replies_until_a_contact_is_chosen', () => {
     render(<MayChat onOpenContact={vi.fn()} />)
 

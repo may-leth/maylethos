@@ -217,9 +217,31 @@
 }
 
 .message {
-  display: flex;
-  flex-direction: column;
-  gap: 0.125rem;
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 0.125rem 0.5rem;
+}
+
+.message > * {
+  grid-column: 2;
+}
+
+.message > .messageAvatar {
+  grid-row: 1 / span 2;
+  grid-column: 1;
+  width: 28px;
+  height: 28px;
+  border: 1px solid #fff;
+  border-radius: 6px;
+  background: #c9dcf5;
+  box-shadow: 0 1px 3px rgb(10 40 90 / 30%);
+  object-fit: cover;
+}
+
+svg.messageAvatar {
+  box-sizing: border-box;
+  padding: 3px;
+  shape-rendering: crispEdges;
 }
 
 .author {
