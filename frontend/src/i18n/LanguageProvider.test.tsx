@@ -63,4 +63,13 @@ describe('LanguageProvider', () => {
 
     expect(screen.getAllByRole('button')[1]).toHaveTextContent('en')
   })
+
+  it('switches_back_to_spanish', () => {
+    vi.spyOn(navigator, 'language', 'get').mockReturnValue('en-GB')
+    renderProvider()
+
+    fireEvent.click(screen.getByRole('button'))
+
+    expect(screen.getByRole('button')).toHaveTextContent('es')
+  })
 })
