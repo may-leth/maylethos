@@ -24,7 +24,10 @@ describe('fetchProjects', () => {
     const result = await fetchProjects(signal)
 
     expect(result).toEqual(projects)
-    expect(fetchMock).toHaveBeenCalledWith(`${API_URL}/api/projects`, { signal })
+    expect(fetchMock).toHaveBeenCalledWith(`${API_URL}/api/projects`, {
+      signal,
+      headers: { 'Accept-Language': 'es' },
+    })
   })
 })
 
@@ -54,6 +57,7 @@ describe('fetchProject', () => {
     expect(result).toEqual(project)
     expect(fetchMock).toHaveBeenCalledWith(`${API_URL}/api/projects/document-heartbeat`, {
       signal,
+      headers: { 'Accept-Language': 'es' },
     })
   })
 
@@ -65,6 +69,7 @@ describe('fetchProject', () => {
 
     expect(fetchMock).toHaveBeenCalledWith(`${API_URL}/api/projects/..%2Fme`, {
       signal: undefined,
+      headers: { 'Accept-Language': 'es' },
     })
   })
 })

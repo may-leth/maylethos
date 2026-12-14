@@ -1,8 +1,9 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { sendBuzz } from '../../api/buzz.ts'
-import { BUZZ_NOTICES, CONTACT_EMAIL, CV_FILES } from '../../content/chat.ts'
+import { CHAT, CONTACT_EMAIL, CV_FILES } from '../../content/chat.ts'
 import { JOKES } from '../../content/jokes.ts'
+import LanguageProvider from '../../i18n/LanguageProvider.tsx'
 import MayChat from './MayChat.tsx'
 
 vi.mock('../../api/buzz.ts')
@@ -32,6 +33,25 @@ describe('MayChat', () => {
     expect(
       screen.getByText(/O mándame un zumbido/).querySelector('[aria-label="guiño"]'),
     ).toBeInTheDocument()
+  })
+
+  it('shows_the_avatar_of_whoever_writes', () => {
+    render(<MayChat onOpenContact={vi.fn()} />)
+    fireEvent.click(contact(/El pato/))
+    fireEvent.click(reply('¿Quién eres?'))
+
+    const [duckGreeting, question] = screen.getAllByRole('listitem').slice(-3)
+
+    expect(duckGreeting.querySelector('svg')).toBeInTheDocument()
+    expect(question.querySelector('img, svg')).not.toBeInTheDocument()
+  })
+
+  it('shows_mayleths_photo_next_to_her_messages', () => {
+    render(<MayChat onOpenContact={vi.fn()} />)
+
+    const welcome = screen.getByText(/holaaa!!/).closest('li')!
+
+    expect(welcome.querySelector('img')).toBeInTheDocument()
   })
 
   it('offers_the_general_replies_until_a_contact_is_chosen', () => {
@@ -125,7 +145,7 @@ describe('MayChat', () => {
 
     fireEvent.click(reply('Cuéntame algo'))
 
-    expect(screen.getByText(JOKES[0])).toBeInTheDocument()
+    expect(screen.getByText(JOKES.es[0])).toBeInTheDocument()
   })
 
   it.each(CV_FILES)('offers_the_$label_for_download', ({ label, href }) => {
@@ -220,8 +240,8 @@ describe('MayChat', () => {
   })
 
   it.each([
-    ['sent', BUZZ_NOTICES.sent],
-    ['rate-limited', BUZZ_NOTICES['rate-limited']],
+    ['sent', CHAT.es.buzzNotices.sent],
+    ['rate-limited', CHAT.es.buzzNotices['rate-limited']],
   ] as const)('tells_the_visitor_when_the_buzz_is_%s', async (result, notice) => {
     vi.mocked(sendBuzz).mockResolvedValue(result)
     const onSound = vi.fn()
@@ -239,6 +259,40 @@ describe('MayChat', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Enviar un zumbido' }))
 
-    expect(await screen.findByText(BUZZ_NOTICES.failed)).toBeInTheDocument()
+    expect(await screen.findByText(CHAT.es.buzzNotices.failed)).toBeInTheDocument()
+  })
+
+  it('chats_in_english', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0)
+    localStorage.setItem('maylethos:language', 'en')
+    render(
+      <LanguageProvider>
+        <MayChat onOpenContact={vi.fn()} />
+      </LanguageProvider>,
+    )
+    expect(screen.getByText(/welcome to my portfolio/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /I’m a recruiter/ })).toBeInTheDocument()
+
+    fireEvent.click(contact(/The duck/))
+    fireEvent.click(screen.getByRole('button', { name: 'Tell me something' }))
+
+    expect(screen.getAllByText('The duck says:')).toHaveLength(2)
+    expect(screen.getByText(JOKES.en[0])).toBeInTheDocument()
+    localStorage.clear()
+  })
+
+  it('offers_to_talk_in_english', () => {
+    localStorage.setItem('maylethos:language', 'en')
+    render(
+      <LanguageProvider>
+        <MayChat onOpenContact={vi.fn()} />
+      </LanguageProvider>,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Shall we talk?' }))
+
+    expect(screen.getByText(/whatever works best for you/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Open Contact me' })).toBeInTheDocument()
+    localStorage.clear()
   })
 })

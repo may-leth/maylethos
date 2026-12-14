@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTexts } from '../../i18n/useTexts.ts'
 import ContactForm, { type SentMessage } from '../ContactForm/ContactForm.tsx'
 import Emoticon from '../Emoticon/Emoticon.tsx'
 import EnvelopeIcon from '../Icons/EnvelopeIcon.tsx'
@@ -13,6 +14,7 @@ type MailboxProps = {
 }
 
 function Mailbox({ draftSubject }: MailboxProps) {
+  const texts = useTexts()
   const [view, setView] = useState<View>(draftSubject === undefined ? 'inbox' : 'compose')
   const [welcomeRead, setWelcomeRead] = useState(false)
   const [sentMessages, setSentMessages] = useState<SentMessage[]>([])
@@ -25,7 +27,7 @@ function Mailbox({ draftSubject }: MailboxProps) {
 
   function handleSent(message: SentMessage) {
     setSentMessages((messages) => [
-      { ...message, subject: message.subject.trim() || '(sin asunto)' },
+      { ...message, subject: message.subject.trim() || texts.mailbox.noSubject },
       ...messages,
     ])
     setJustSent(true)
@@ -39,30 +41,30 @@ function Mailbox({ draftSubject }: MailboxProps) {
 
   return (
     <div className={styles.mailbox}>
-      <div className={styles.toolbar} role="group" aria-label="Acciones">
+      <div className={styles.toolbar} role="group" aria-label={texts.mailbox.actions}>
         <button type="button" className={styles.action} onClick={() => open('compose')}>
           <svg viewBox="0 0 20 20" aria-hidden="true">
             <path d="M3 15l2-5 9-9 3 3-9 9z" fill="#ffd75e" stroke="#9a6a00" />
             <path d="M3 15l5-2" stroke="#9a6a00" />
           </svg>
-          Redactar
+          {texts.mailbox.compose}
         </button>
         <button type="button" className={styles.action} onClick={() => open('inbox')}>
-          Bandeja de entrada
+          {texts.mailbox.inbox}
         </button>
         <button type="button" className={styles.action} onClick={() => open('sent')}>
-          Enviados
+          {texts.mailbox.sent}
         </button>
       </div>
       <div className={styles.panes}>
-        <nav className={styles.folders} aria-label="Carpetas">
+        <nav className={styles.folders} aria-label={texts.mailbox.folders}>
           <button
             type="button"
             className={styles.folder}
             aria-current={view === 'inbox' || view === 'reading'}
             onClick={() => open('inbox')}
           >
-            {welcomeRead ? 'Bandeja de entrada' : 'Bandeja de entrada (1)'}
+            {welcomeRead ? texts.mailbox.inbox : texts.mailbox.unread}
           </button>
           <button
             type="button"
@@ -70,7 +72,7 @@ function Mailbox({ draftSubject }: MailboxProps) {
             aria-current={view === 'sent' || typeof view === 'object'}
             onClick={() => open('sent')}
           >
-            Enviados
+            {texts.mailbox.sent}
           </button>
         </nav>
         <div className={styles.content}>
@@ -85,9 +87,9 @@ function Mailbox({ draftSubject }: MailboxProps) {
               </span>
               <span className={styles.sender}>Mayleth</span>
               <span className={styles.subject}>
-                Tienes 1 mensaje nuevo <Emoticon name="mailbox" />
+                {texts.mailbox.newMessage} <Emoticon name="mailbox" />
               </span>
-              <span className={styles.date}>hoy</span>
+              <span className={styles.date}>{texts.mailbox.today}</span>
             </button>
           )}
           {view === 'reading' && <WelcomeMessage />}
@@ -101,20 +103,20 @@ function Mailbox({ draftSubject }: MailboxProps) {
           )}
           {view === 'sent' && justSent && (
             <p role="status" className={styles.notice}>
-              Mensaje enviado. Ya viaja por mi backend hasta mi correo.
+              {texts.mailbox.sentNotice}
             </p>
           )}
           {view === 'sent' &&
             (sentMessages.length === 0 ? (
-              <p className={styles.empty}>Aún no has enviado ningún mensaje.</p>
+              <p className={styles.empty}>{texts.mailbox.noneSent}</p>
             ) : (
               <ul className={styles.sentList}>
                 {sentMessages.map((message, index) => (
                   <li key={sentMessages.length - index}>
                     <button type="button" className={styles.sentItem} onClick={() => open(message)}>
-                      <span className={styles.sender}>Para: Mayleth</span>
+                      <span className={styles.sender}>{texts.mailbox.toMayleth}</span>
                       <span className={styles.subject}>{message.subject}</span>
-                      <span className={styles.delivered}>Enviado</span>
+                      <span className={styles.delivered}>{texts.mailbox.delivered}</span>
                     </button>
                   </li>
                 ))}

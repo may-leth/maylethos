@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import { useTexts } from '../../i18n/useTexts.ts'
 import ProjectList from '../ProjectList/ProjectList.tsx'
 import ProjectSheet from '../ProjectSheet/ProjectSheet.tsx'
 import styles from './ProjectExplorer.module.css'
@@ -12,6 +13,7 @@ function ProjectExplorer({ initialSlug }: ProjectExplorerProps) {
   const lastOpened = useRef<string | null>(initialSlug ?? null)
   const listRef = useRef<HTMLDivElement>(null)
   const addressId = useId()
+  const texts = useTexts()
 
   useEffect(() => {
     if (slug === null && lastOpened.current !== null) {
@@ -44,16 +46,16 @@ function ProjectExplorer({ initialSlug }: ProjectExplorerProps) {
               strokeLinejoin="round"
             />
           </svg>
-          Atrás
+          {texts.projects.back}
         </button>
         <label htmlFor={addressId} className={styles.addressLabel}>
-          Dirección
+          {texts.projects.address}
         </label>
         <input
           id={addressId}
           className={styles.address}
           readOnly
-          value={`C:\\Proyectos\\${slug ?? ''}`}
+          value={`${texts.projects.folder}${slug ?? ''}`}
         />
       </div>
       <div ref={listRef} hidden={slug !== null}>

@@ -22,7 +22,7 @@ describe('sendContactMessage', () => {
     expect(result).toEqual({ status: 'sent' })
     expect(fetchMock).toHaveBeenCalledWith(`${import.meta.env.VITE_API_URL}/api/contact`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Accept-Language': 'es', 'Content-Type': 'application/json' },
       body: JSON.stringify(CONTACT_REQUEST),
     })
   })

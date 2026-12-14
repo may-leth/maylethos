@@ -1,30 +1,28 @@
+import { useTexts } from '../../i18n/useTexts.ts'
 import Emoticon from '../Emoticon/Emoticon.tsx'
 import styles from './Message.module.css'
 
 function WelcomeMessage() {
+  const texts = useTexts()
+
   return (
     <article className={styles.message}>
       <header className={styles.header}>
         <p>
-          <strong>De:</strong> Mayleth
+          <strong>{texts.mailbox.from}</strong> Mayleth
         </p>
         <h3 className={styles.subject}>
-          <strong>Asunto:</strong> Tienes 1 mensaje nuevo <Emoticon name="mailbox" />
+          <strong>{texts.mailbox.subject}</strong> {texts.mailbox.newMessage}{' '}
+          <Emoticon name="mailbox" />
         </h3>
       </header>
-      <p>¡Hola! Soy Mayleth, desarrolladora backend Java.</p>
+      <p>{texts.welcome.greeting}</p>
+      <p>{texts.welcome.story}</p>
       <p>
-        Este portfolio nació inspirado en otros que imitaban Windows 98, pero sobre todo es un
-        homenaje a Windows XP: con él, de pequeña, descubrí mi amor por los ordenadores. Y no es
-        solo fachada: todo el escritorio funciona gracias a una API que he construido yo misma.
+        {texts.welcome.lookingFor} <strong>{texts.mailbox.compose}</strong>
+        {texts.welcome.lookingForEnd} <Emoticon name="smile" />
       </p>
-      <p>
-        Busco un puesto como desarrolladora de software Java o desarrolladora backend. Si tienes una
-        oferta, una pregunta o simplemente quieres comentarme o sugerirme algo del portfolio, pulsa{' '}
-        <strong>Redactar</strong>: el mensaje me llega directamente al correo. Prometo responder
-        antes de que termine la pantalla de arranque <Emoticon name="smile" />
-      </p>
-      <p>¡Muchísimas gracias por visitar MaylethOS XP!</p>
+      <p>{texts.welcome.thanks}</p>
       <p>
         Mayleth <Emoticon name="duck" />
       </p>

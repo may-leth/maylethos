@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { fetchProjects, type ProjectSummary } from '../../api/projects.ts'
+import { useLanguage } from '../../i18n/LanguageContext.ts'
+import { useTexts } from '../../i18n/useTexts.ts'
 import FolderIcon from '../Icons/FolderIcon.tsx'
 import styles from './ProjectList.module.css'
 
@@ -11,6 +13,8 @@ type ProjectListProps = {
 }
 
 function ProjectList({ onOpen }: ProjectListProps) {
+  const texts = useTexts()
+  const { language } = useLanguage()
   const [state, setState] = useState<State>({ status: 'loading' })
 
   useEffect(() => {
@@ -23,12 +27,12 @@ function ProjectList({ onOpen }: ProjectListProps) {
         }
       })
     return () => controller.abort()
-  }, [])
+  }, [language])
 
   if (state.status === 'loading') {
     return (
       <p role="status" className={styles.message}>
-        Cargando proyectos…
+        {texts.projects.loadingList}
       </p>
     )
   }
@@ -36,7 +40,7 @@ function ProjectList({ onOpen }: ProjectListProps) {
   if (state.status === 'error') {
     return (
       <p role="alert" className={styles.message}>
-        No se han podido cargar los proyectos. Inténtalo más tarde.
+        {texts.projects.listError}
       </p>
     )
   }

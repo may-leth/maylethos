@@ -2,6 +2,8 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fetchProject, fetchProjects } from '../../api/projects.ts'
 import { CV_FILES } from '../../content/chat.ts'
+import LanguageProvider from '../../i18n/LanguageProvider.tsx'
+import { playChatSound } from '../../sound/chat.ts'
 import { playQuack } from '../../sound/quack.ts'
 import Desktop from './Desktop.tsx'
 
@@ -337,5 +339,47 @@ describe('Desktop', () => {
     fireEvent.click(taskbarButton(TERMINAL))
 
     expect(screen.getByText(`${PROMPT}help`)).toBeInTheDocument()
+  })
+
+  it('shows_the_desktop_in_english', () => {
+    localStorage.setItem('maylethos:language', 'en')
+
+    render(
+      <LanguageProvider>
+        <Desktop />
+      </LanguageProvider>,
+    )
+
+    expect(icon('Projects')).toBeInTheDocument()
+    expect(icon('Contact me')).toBeInTheDocument()
+    expect(icon('Command Prompt')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Duck helper' })).toBeInTheDocument()
+  })
+
+  it('translates_the_desktop_and_reloads_the_projects_when_switching_language', () => {
+    localStorage.setItem('maylethos:language', 'es')
+    vi.mocked(fetchProjects).mockReturnValue(new Promise(() => {}))
+    render(
+      <LanguageProvider>
+        <Desktop />
+      </LanguageProvider>,
+    )
+    fireEvent.click(icon('Proyectos'))
+
+    fireEvent.click(screen.getByRole('button', { name: /Cambiar a inglés/ }))
+
+    expect(screen.getByRole('region', { name: 'Projects' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Address')).toHaveValue('C:\\Projects\\')
+    expect(fetchProjects).toHaveBeenCalledTimes(2)
+  })
+
+  it('keeps_maychat_quiet_when_muted', () => {
+    render(<Desktop />)
+    fireEvent.click(screen.getByRole('button', { name: 'Silenciar sonido' }))
+    fireEvent.click(icon('MayChat'))
+
+    fireEvent.click(screen.getByRole('button', { name: '¿Hablamos?' }))
+
+    expect(playChatSound).not.toHaveBeenCalled()
   })
 })

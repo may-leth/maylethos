@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { sendContactMessage } from '../../api/contact.ts'
+import LanguageProvider from '../../i18n/LanguageProvider.tsx'
 import ContactForm from './ContactForm.tsx'
 
 vi.mock('../../api/contact.ts')
@@ -116,5 +117,30 @@ describe('ContactForm', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Descartar' }))
 
     expect(onDiscard).toHaveBeenCalledOnce()
+  })
+
+  it('tells_when_to_write_again_in_english', async () => {
+    localStorage.setItem('maylethos:language', 'en')
+    vi.mocked(sendContactMessage).mockResolvedValue({
+      status: 'rate-limited',
+      retryAfterSeconds: 2700,
+    })
+    render(
+      <LanguageProvider>
+        <ContactForm onSent={vi.fn()} onDiscard={vi.fn()} />
+      </LanguageProvider>,
+    )
+
+    fireEvent.change(screen.getByLabelText('Your name:'), { target: { value: 'Ada' } })
+    fireEvent.change(screen.getByLabelText('From: your email'), {
+      target: { value: 'ada@example.com' },
+    })
+    fireEvent.change(screen.getByLabelText('Message'), {
+      target: { value: 'I loved your portfolio.' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('You can write again in 45 minutes.')
+    localStorage.clear()
   })
 })

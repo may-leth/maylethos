@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { fetchProject, type ProjectDetail } from '../../api/projects.ts'
+import { useLanguage } from '../../i18n/LanguageContext.ts'
+import { useTexts } from '../../i18n/useTexts.ts'
 import a11y from '../../styles/a11y.module.css'
 import FolderIcon from '../Icons/FolderIcon.tsx'
 import styles from './ProjectSheet.module.css'
@@ -12,6 +14,8 @@ type ProjectSheetProps = {
 }
 
 function ProjectSheet({ slug }: ProjectSheetProps) {
+  const texts = useTexts()
+  const { language } = useLanguage()
   const [state, setState] = useState<State>({ status: 'loading' })
   const titleRef = useRef<HTMLHeadingElement>(null)
 
@@ -25,7 +29,7 @@ function ProjectSheet({ slug }: ProjectSheetProps) {
         }
       })
     return () => controller.abort()
-  }, [slug])
+  }, [slug, language])
 
   useEffect(() => {
     if (state.status === 'loaded') {
@@ -36,7 +40,7 @@ function ProjectSheet({ slug }: ProjectSheetProps) {
   if (state.status === 'loading') {
     return (
       <p role="status" className={styles.message}>
-        Cargando proyecto…
+        {texts.projects.loading}
       </p>
     )
   }
@@ -44,7 +48,7 @@ function ProjectSheet({ slug }: ProjectSheetProps) {
   if (state.status === 'error') {
     return (
       <p role="alert" className={styles.message}>
-        No se ha podido cargar el proyecto. Inténtalo más tarde.
+        {texts.projects.error}
       </p>
     )
   }
@@ -55,7 +59,7 @@ function ProjectSheet({ slug }: ProjectSheetProps) {
     <div className={styles.sheet}>
       <aside className={styles.tasks} aria-labelledby="project-tasks">
         <h4 id="project-tasks" className={styles.tasksTitle}>
-          Tareas del proyecto
+          {texts.projects.tasks}
         </h4>
         <ul className={styles.taskList}>
           <li>
@@ -65,15 +69,15 @@ function ProjectSheet({ slug }: ProjectSheetProps) {
               target="_blank"
               rel="noreferrer"
             >
-              Ver código en GitHub
-              <span className={a11y.visuallyHidden}> (se abre en otra pestaña)</span>
+              {texts.projects.code}
+              <span className={a11y.visuallyHidden}>{texts.projects.newTab}</span>
             </a>
           </li>
           {project.demoUrl && (
             <li>
               <a className={styles.task} href={project.demoUrl} target="_blank" rel="noreferrer">
-                Abrir la demo
-                <span className={a11y.visuallyHidden}> (se abre en otra pestaña)</span>
+                {texts.projects.demo}
+                <span className={a11y.visuallyHidden}>{texts.projects.newTab}</span>
               </a>
             </li>
           )}
@@ -91,7 +95,7 @@ function ProjectSheet({ slug }: ProjectSheetProps) {
             <p className={styles.summary}>{project.summary}</p>
           </div>
         </header>
-        <ul className={styles.stack} aria-label="Tecnologías">
+        <ul className={styles.stack} aria-label={texts.projects.stack}>
           {project.stack.map((technology) => (
             <li key={technology} className={styles.technology}>
               {technology}
@@ -99,11 +103,11 @@ function ProjectSheet({ slug }: ProjectSheetProps) {
           ))}
         </ul>
         <section className={styles.section}>
-          <h4 className={styles.sectionTitle}>El problema</h4>
+          <h4 className={styles.sectionTitle}>{texts.projects.problem}</h4>
           <p>{project.problem}</p>
         </section>
         <section className={styles.section}>
-          <h4 className={styles.sectionTitle}>Mis decisiones</h4>
+          <h4 className={styles.sectionTitle}>{texts.projects.decisions}</h4>
           <ul className={styles.decisions}>
             {project.decisions.map((decision) => (
               <li key={decision}>{decision}</li>
@@ -111,7 +115,7 @@ function ProjectSheet({ slug }: ProjectSheetProps) {
           </ul>
         </section>
         <section className={styles.section}>
-          <h4 className={styles.sectionTitle}>El resultado</h4>
+          <h4 className={styles.sectionTitle}>{texts.projects.outcome}</h4>
           <p>{project.outcome}</p>
         </section>
       </article>

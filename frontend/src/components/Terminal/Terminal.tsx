@@ -1,5 +1,7 @@
 import { type KeyboardEvent, useId, useRef, useState } from 'react'
 import { useDelayedAction } from '../../hooks/useDelayedAction.ts'
+import { useLanguage } from '../../i18n/LanguageContext.ts'
+import { useTexts } from '../../i18n/useTexts.ts'
 import { type CommandResult, complete, runCommand, suggest } from './commands.ts'
 import { useCommandHistory } from './useCommandHistory.ts'
 import styles from './Terminal.module.css'
@@ -8,7 +10,6 @@ const PROMPT = 'C:\\Documents and Settings\\Mayleth>'
 const MAX_ENTRIES = 12
 const MAX_SUGGESTIONS = 5
 const OPEN_WINDOW_DELAY_MS = 1000
-const API_ERROR = 'No se ha podido conectar con la API. Inténtalo en un rato.'
 
 type Entry = {
   id: number
@@ -23,6 +24,8 @@ type TerminalProps = {
 }
 
 function Terminal({ onOpenContact, onOpenProject, onQuack }: TerminalProps) {
+  const { language } = useLanguage()
+  const texts = useTexts().terminal
   const [entries, setEntries] = useState<Entry[]>([])
   const [input, setInput] = useState('')
   const nextId = useRef(0)
@@ -43,7 +46,7 @@ function Terminal({ onOpenContact, onOpenProject, onQuack }: TerminalProps) {
     }
     history.add(command)
     setInput('')
-    const result = runCommand(command)
+    const result = runCommand(command, Math.random, language)
     if (result.action === 'clear') {
       setEntries([])
     } else {
@@ -75,7 +78,7 @@ function Terminal({ onOpenContact, onOpenProject, onQuack }: TerminalProps) {
     try {
       append(id, await load())
     } catch {
-      append(id, [API_ERROR])
+      append(id, [texts.apiError])
     }
   }
 
@@ -94,7 +97,9 @@ function Terminal({ onOpenContact, onOpenProject, onQuack }: TerminalProps) {
       case 'ArrowDown':
         return history.next()
       case 'ArrowRight':
-        return event.currentTarget.selectionStart === input.length ? complete(input) : undefined
+        return event.currentTarget.selectionStart === input.length
+          ? complete(input, language)
+          : undefined
       default:
         return undefined
     }
@@ -112,11 +117,8 @@ function Terminal({ onOpenContact, onOpenProject, onQuack }: TerminalProps) {
     <div className={styles.terminal}>
       <div className={styles.screen}>
         <div className={styles.banner}>
-          <p>MaylethOS XP [Versión 5.1.2600]</p>
-          <p>
-            (C) Copyright 1985-2026 Mayleth Corp. Si tarda, no es Internet Explorer: es el plan
-            gratuito.
-          </p>
+          <p>{texts.version}</p>
+          <p>{texts.copyright}</p>
         </div>
         <div className={styles.history}>
           <div aria-live="polite">
@@ -152,7 +154,7 @@ function Terminal({ onOpenContact, onOpenProject, onQuack }: TerminalProps) {
             onKeyDown={handleKeyDown}
             autoComplete="off"
             spellCheck={false}
-            placeholder="escribe help"
+            placeholder={texts.placeholder}
             aria-describedby={suggestionsId}
           />
         </form>
@@ -161,10 +163,10 @@ function Terminal({ onOpenContact, onOpenProject, onQuack }: TerminalProps) {
         id={suggestionsId}
         className={styles.suggestions}
         role="group"
-        aria-label="Sugerencias de comandos"
+        aria-label={texts.suggestions}
       >
-        <span>Sugerencias:</span>
-        {suggest(input)
+        <span>{texts.suggestionsTitle}</span>
+        {suggest(input, language)
           .slice(0, MAX_SUGGESTIONS)
           .map(({ command, description }) => (
             <button
@@ -176,7 +178,7 @@ function Terminal({ onOpenContact, onOpenProject, onQuack }: TerminalProps) {
               <strong>{command}</strong> <span className={styles.description}>· {description}</span>
             </button>
           ))}
-        <span className={styles.keys}>→ autocompleta · ↑ historial · Intro ejecuta</span>
+        <span className={styles.keys}>{texts.keys}</span>
       </div>
     </div>
   )
