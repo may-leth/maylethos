@@ -19,6 +19,7 @@ export const es = {
     contact: 'Contacta conmigo',
     chat: 'MayChat',
     terminal: 'Símbolo del sistema',
+    bugsweeper: 'Buscabugs',
   },
   duck: {
     name: 'Patito ayudante',
@@ -144,6 +145,50 @@ export const es = {
     problem: 'El problema',
     decisions: 'Mis decisiones',
     outcome: 'El resultado',
+  },
+  bugsweeper: {
+    bugsLeft: 'Bugs sin marcar',
+    seconds: 'Segundos',
+    newGame: 'Nueva partida',
+    board: 'Tablero de 9 por 9',
+    cell: (row: number, column: number, state: string) =>
+      `Fila ${row}, columna ${column}: ${state}`,
+    hidden: 'oculta',
+    flagged: 'bandera',
+    empty: 'vacía',
+    bug: 'bug',
+    near: (bugs: number) => `${bugs} ${bugs === 1 ? 'bug' : 'bugs'} cerca`,
+    flagMode: '⚑ Modo bandera',
+    hint: 'Clic: destapar · Clic derecho: bandera',
+    hit: 'Has pisado un bug. Así lo arreglaría yo:',
+    lostTitle: 'Bug encontrado',
+    won: 'Has encontrado los 10 bugs.',
+    wonTitle: '¡Código limpio!',
+    playAgain: 'Otra partida',
+    skills: [
+      { name: 'Curiosidad', fact: 'De pequeña destapaba las CPU para ver qué había dentro.' },
+      {
+        name: 'Escucha activa',
+        fact: 'Vengo de la psicología, y escuchar de verdad es lo primero.',
+      },
+      { name: 'Trabajo en equipo', fact: 'Formo parte del equipo organizador del VLCTechFest.' },
+      { name: 'Adaptabilidad', fact: 'Pasé de la psicología al backend y lo disfruto muchísimo.' },
+      {
+        name: 'Comunicación asertiva',
+        fact: 'Atender a personas me enseñó a decir las cosas claras y con cuidado.',
+      },
+      {
+        name: 'Aprendizaje continuo',
+        fact: 'Empecé por mi cuenta, seguí con un bootcamp y ahora hago un curso de POO con Java.',
+      },
+      {
+        name: 'Pensamiento analítico',
+        fact: 'Si algo no lo entiendo, lo paso a pseudocódigo en papel.',
+      },
+      { name: 'Buen humor', fact: 'Tengo la risa fácil, incluso delante de un bug.' },
+      { name: 'Imaginación', fact: 'Leo muchísima fantasía.' },
+      { name: 'Pasión por el backend', fact: 'Java es mi lenguaje favorito.' },
+    ],
   },
 }
 

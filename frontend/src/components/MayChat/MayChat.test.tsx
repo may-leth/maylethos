@@ -148,14 +148,17 @@ describe('MayChat', () => {
     expect(screen.getByText(JOKES.es[0])).toBeInTheDocument()
   })
 
-  it.each(CV_FILES)('offers_the_$label_for_download', ({ label, href }) => {
-    render(<MayChat onOpenContact={vi.fn()} />)
+  it.each(CV_FILES.map(({ label, href }) => [label, href]))(
+    'offers_the_%s_for_download',
+    (label, href) => {
+      render(<MayChat onOpenContact={vi.fn()} />)
 
-    const link = screen.getByRole('link', { name: label })
+      const link = screen.getByRole('link', { name: label })
 
-    expect(link).toHaveAttribute('href', href)
-    expect(link).toHaveAttribute('download')
-  })
+      expect(link).toHaveAttribute('href', href)
+      expect(link).toHaveAttribute('download')
+    },
+  )
 
   it('points_recruiters_to_the_cv', () => {
     render(<MayChat onOpenContact={vi.fn()} />)
@@ -207,7 +210,7 @@ describe('MayChat', () => {
     ['sonrisa', 'pling', 'jajaja'],
     ['guiño', 'pling', /pillando el rollo/],
     ['corazón', 'heartbeat', /así late Document Heartbeat/],
-    ['bomba', 'boom', /Buscabugs/],
+    ['bomba', 'boom', /te atreves con el Buscabugs/],
   ])('answers_the_%s_emoticon_with_its_sound', (name, sound, answer) => {
     const onSound = vi.fn()
     render(<MayChat onOpenContact={vi.fn()} onSound={onSound} />)
@@ -294,5 +297,15 @@ describe('MayChat', () => {
     expect(screen.getByText(/whatever works best for you/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Open Contact me' })).toBeInTheDocument()
     localStorage.clear()
+  })
+
+  it('invites_to_play_bugsweeper_after_the_bomb', () => {
+    const onOpenBugsweeper = vi.fn()
+    render(<MayChat onOpenContact={vi.fn()} onOpenBugsweeper={onOpenBugsweeper} />)
+
+    fireEvent.click(emoticon('bomba'))
+    fireEvent.click(screen.getByRole('button', { name: 'Jugar al Buscabugs' }))
+
+    expect(onOpenBugsweeper).toHaveBeenCalledOnce()
   })
 })

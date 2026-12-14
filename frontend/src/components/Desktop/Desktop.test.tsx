@@ -108,14 +108,17 @@ describe('Desktop', () => {
     expect(screen.getByRole('region', { name: TERMINAL })).toBeInTheDocument()
   })
 
-  it.each(CV_FILES)('offers_the_$label_for_download_from_the_desktop', ({ label, href }) => {
-    render(<Desktop />)
+  it.each(CV_FILES.map(({ label, href }) => [label, href]))(
+    'offers_the_%s_for_download_from_the_desktop',
+    (label, href) => {
+      render(<Desktop />)
 
-    const link = within(screen.getByRole('main')).getAllByRole('link', { name: label })[0]
+      const link = within(screen.getByRole('main')).getAllByRole('link', { name: label })[0]
 
-    expect(link).toHaveAttribute('href', href)
-    expect(link).toHaveAttribute('download')
-  })
+      expect(link).toHaveAttribute('href', href)
+      expect(link).toHaveAttribute('download')
+    },
+  )
 
   it('opens_maychat_from_its_icon', () => {
     render(<Desktop />)
@@ -381,5 +384,23 @@ describe('Desktop', () => {
     fireEvent.click(screen.getByRole('button', { name: '¿Hablamos?' }))
 
     expect(playChatSound).not.toHaveBeenCalled()
+  })
+
+  it('opens_bugsweeper_from_its_icon', () => {
+    render(<Desktop />)
+
+    fireEvent.click(icon('Buscabugs'))
+
+    expect(screen.getByRole('region', { name: 'Buscabugs' })).toBeInTheDocument()
+  })
+
+  it('opens_bugsweeper_from_the_maychat_bomb', () => {
+    render(<Desktop />)
+    fireEvent.click(icon('MayChat'))
+
+    fireEvent.click(screen.getByRole('button', { name: 'bomba' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Jugar al Buscabugs' }))
+
+    expect(screen.getByRole('region', { name: 'Buscabugs' })).toHaveFocus()
   })
 })

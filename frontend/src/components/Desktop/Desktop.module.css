@@ -53,6 +53,10 @@
   width: min(56rem, calc(100% - 2rem));
 }
 
+.compact {
+  width: auto;
+}
+
 @media (max-width: 640px) {
   .icons {
     grid-template-rows: none;
