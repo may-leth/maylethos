@@ -8,8 +8,10 @@ import { useTexts } from '../../i18n/useTexts.ts'
 import { type ChatSound, playChatSound } from '../../sound/chat.ts'
 import { playQuack } from '../../sound/quack.ts'
 import a11y from '../../styles/a11y.module.css'
+import Bugsweeper from '../Bugsweeper/Bugsweeper.tsx'
 import DuckFlock from '../DuckFlock/DuckFlock.tsx'
 import DuckHelper from '../DuckHelper/DuckHelper.tsx'
+import BugsweeperIcon from '../Icons/BugsweeperIcon.tsx'
 import EnvelopeIcon from '../Icons/EnvelopeIcon.tsx'
 import FolderIcon from '../Icons/FolderIcon.tsx'
 import MayChatIcon from '../Icons/MayChatIcon.tsx'
@@ -25,18 +27,25 @@ import DesktopDownload from './DesktopDownload.tsx'
 import DesktopIcon from './DesktopIcon.tsx'
 import styles from './Desktop.module.css'
 
-type WindowId = 'projects' | 'contact' | 'chat' | 'terminal'
+type WindowId = 'projects' | 'contact' | 'chat' | 'terminal' | 'bugsweeper'
 
 type WindowInfo = {
   icon: ReactNode
-  wide: boolean
+  size: 'normal' | 'wide' | 'compact'
 }
 
 const WINDOWS: Record<WindowId, WindowInfo> = {
-  projects: { icon: <FolderIcon />, wide: false },
-  contact: { icon: <EnvelopeIcon />, wide: true },
-  chat: { icon: <MayChatIcon />, wide: true },
-  terminal: { icon: <TerminalIcon />, wide: true },
+  projects: { icon: <FolderIcon />, size: 'normal' },
+  contact: { icon: <EnvelopeIcon />, size: 'wide' },
+  chat: { icon: <MayChatIcon />, size: 'wide' },
+  terminal: { icon: <TerminalIcon />, size: 'wide' },
+  bugsweeper: { icon: <BugsweeperIcon />, size: 'compact' },
+}
+
+const SLOT_CLASSES = {
+  normal: styles.windowSlot,
+  wide: `${styles.windowSlot} ${styles.wide}`,
+  compact: `${styles.windowSlot} ${styles.compact}`,
 }
 
 const QUACK_DURATION_MS = 3200
@@ -95,6 +104,7 @@ function Desktop() {
             onOpenContact={() => openContact()}
             onSound={soundOutLoud}
             onQuack={handleQuack}
+            onOpenBugsweeper={() => windows.open('bugsweeper')}
           />
         )
       case 'terminal':
@@ -105,6 +115,8 @@ function Desktop() {
             onQuack={handleQuack}
           />
         )
+      case 'bugsweeper':
+        return <Bugsweeper />
     }
   }
 
@@ -130,6 +142,9 @@ function Desktop() {
               <PdfIcon />
             </DesktopDownload>
           ))}
+          <DesktopIcon label={texts.windows.bugsweeper} onOpen={() => windows.open('bugsweeper')}>
+            <BugsweeperIcon />
+          </DesktopIcon>
         </div>
         <DuckHelper
           hideOnSmallScreens={windows.active !== undefined}
@@ -142,7 +157,7 @@ function Desktop() {
         {windows.windows.map(({ id, minimized, cascade }, index) => (
           <div
             key={id}
-            className={WINDOWS[id].wide ? `${styles.windowSlot} ${styles.wide}` : styles.windowSlot}
+            className={SLOT_CLASSES[WINDOWS[id].size]}
             style={{ zIndex: index + 1, '--cascade': cascade } as CSSProperties}
             hidden={minimized}
             onPointerDown={() => windows.focus(id)}

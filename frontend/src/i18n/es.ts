@@ -19,6 +19,7 @@ export const es = {
     contact: 'Contacta conmigo',
     chat: 'MayChat',
     terminal: 'Símbolo del sistema',
+    bugsweeper: 'Buscabugs',
   },
   duck: {
     name: 'Patito ayudante',
@@ -158,9 +159,12 @@ export const es = {
     bug: 'bug',
     near: (bugs: number) => `${bugs} ${bugs === 1 ? 'bug' : 'bugs'} cerca`,
     flagMode: '⚑ Modo bandera',
-    hint: 'Clic para destapar; clic derecho o modo bandera para marcar. Cada bug que pises te enseña cómo lo arreglaría yo.',
-    hit: '🐛 ¡Has pisado un bug! Así lo arreglaría yo:',
-    won: '😎 ¡Código limpio! Has encontrado los 10 bugs.',
+    hint: 'Clic: destapar · Clic derecho: bandera',
+    hit: 'Has pisado un bug. Así lo arreglaría yo:',
+    lostTitle: 'Bug encontrado',
+    won: 'Has encontrado los 10 bugs.',
+    wonTitle: '¡Código limpio!',
+    playAgain: 'Otra partida',
     skills: [
       { name: 'Curiosidad', fact: 'De pequeña destapaba las CPU para ver qué había dentro.' },
       {

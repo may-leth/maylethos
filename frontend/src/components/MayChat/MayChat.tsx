@@ -23,6 +23,7 @@ type MayChatProps = {
   onOpenContact: () => void
   onSound?: (sound: ChatSound) => void
   onQuack?: () => void
+  onOpenBugsweeper?: () => void
 }
 
 const GENERAL = 'general'
@@ -35,7 +36,7 @@ const EMOTICON_SOUNDS: Partial<Record<ChatEmoticon, ChatSound>> = {
   bomb: 'boom',
 }
 
-function MayChat({ onOpenContact, onSound, onQuack }: MayChatProps) {
+function MayChat({ onOpenContact, onSound, onQuack, onOpenBugsweeper }: MayChatProps) {
   const chat = CHAT[useLanguage().language]
   const titleId = useId()
   const messagesRef = useRef<HTMLOListElement>(null)
@@ -82,7 +83,7 @@ function MayChat({ onOpenContact, onSound, onQuack }: MayChatProps) {
   function sendEmoticon(emoticon: ChatEmoticon) {
     add(
       { author: 'visitor', text: '', emoticon },
-      { author: answerer, text: chat.emoticonReplies[emoticon] },
+      { author: answerer, text: chat.emoticonReplies[emoticon], showsGame: emoticon === 'bomb' },
     )
     const sound = EMOTICON_SOUNDS[emoticon]
     if (sound) {
@@ -191,6 +192,13 @@ function MayChat({ onOpenContact, onSound, onQuack }: MayChatProps) {
                   </p>
                   <button type="button" className={styles.reply} onClick={onOpenContact}>
                     {chat.ui.openContact}
+                  </button>
+                </div>
+              )}
+              {message.showsGame && (
+                <div className={styles.card}>
+                  <button type="button" className={styles.reply} onClick={onOpenBugsweeper}>
+                    {chat.ui.playBugsweeper}
                   </button>
                 </div>
               )}

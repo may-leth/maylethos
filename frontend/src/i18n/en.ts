@@ -21,6 +21,7 @@ export const en: Texts = {
     contact: 'Contact me',
     chat: 'MayChat',
     terminal: 'Command Prompt',
+    bugsweeper: 'Bugsweeper',
   },
   duck: {
     name: 'Duck helper',
@@ -160,9 +161,12 @@ export const en: Texts = {
     bug: 'bug',
     near: (bugs: number) => `${bugs} ${bugs === 1 ? 'bug' : 'bugs'} nearby`,
     flagMode: '⚑ Flag mode',
-    hint: 'Click to reveal; right-click or flag mode to mark. Every bug you hit shows you how I’d fix it.',
-    hit: '🐛 You hit a bug! Here’s how I’d fix it:',
-    won: '😎 Clean code! You found all 10 bugs.',
+    hint: 'Click: reveal · Right-click: flag',
+    hit: 'You hit a bug. Here’s how I’d fix it:',
+    lostTitle: 'Bug found',
+    won: 'You found all 10 bugs.',
+    wonTitle: 'Clean code!',
+    playAgain: 'Play again',
     skills: [
       { name: 'Curiosity', fact: 'As a kid I used to open up computers to see what was inside.' },
       {
