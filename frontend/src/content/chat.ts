@@ -75,7 +75,7 @@ export const WELCOME: ChatMessage[] = [
   },
   {
     author: 'Mayleth',
-    text: 'elige quién eres en mis contactos y te cuento lo que te interesa. O mándame un zumbido, que me llega de verdad xd',
+    text: 'elige quién eres en «¿Quién eres tú?» y te cuento lo que te interesa. O mándame un zumbido, que me llega de verdad xd',
     emoticon: 'wink',
   },
 ]
@@ -85,7 +85,7 @@ export const GENERAL_REPLIES: QuickReply[] = [WHO_ARE_YOU, LETS_TALK]
 export const PERSONAS: Persona[] = [
   {
     id: 'recruiter',
-    name: 'Tú (reclutador/a)',
+    name: 'Soy reclutador/a',
     status: 'Leyendo este portfolio',
     away: false,
     author: 'Mayleth',
@@ -131,7 +131,7 @@ export const PERSONAS: Persona[] = [
   },
   {
     id: 'dev',
-    name: 'Tú (dev curioso/a)',
+    name: 'Soy dev',
     status: 'Buscando el código',
     away: false,
     author: 'Mayleth',
@@ -175,7 +175,7 @@ export const PERSONAS: Persona[] = [
         label: '¿Algún secreto?',
         question: '¿algún secreto?',
         answer: says(
-          'prueba a escribir dir /a en la terminal. No digas que te lo he dicho',
+          'abre el Símbolo del sistema del escritorio y escribe dir /a. No digas que te lo he dicho',
           'duck',
         ),
       },

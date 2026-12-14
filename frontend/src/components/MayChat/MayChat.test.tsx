@@ -58,7 +58,7 @@ describe('MayChat', () => {
     fireEvent.click(contact(/reclutador/))
 
     expect(contact(/reclutador/)).toHaveAttribute('aria-pressed', 'true')
-    expect(contact(/dev curioso/)).toHaveAttribute('aria-pressed', 'false')
+    expect(contact(/Soy dev/)).toHaveAttribute('aria-pressed', 'false')
     expect(
       screen.getByRole('heading', { name: 'Conversación con Mayleth · modo reclutador/a' }),
     ).toBeInTheDocument()
@@ -68,11 +68,44 @@ describe('MayChat', () => {
 
   it('does_not_repeat_the_greeting_when_choosing_the_same_contact', () => {
     render(<MayChat onOpenContact={vi.fn()} />)
-    fireEvent.click(contact(/dev curioso/))
+    fireEvent.click(contact(/Soy dev/))
 
-    fireEvent.click(contact(/dev curioso/))
+    fireEvent.click(contact(/Soy dev/))
 
     expect(screen.getAllByText(/otra persona dev/)).toHaveLength(1)
+  })
+
+  it('keeps_each_contact_in_its_own_conversation', () => {
+    render(<MayChat onOpenContact={vi.fn()} />)
+    fireEvent.click(contact(/reclutador/))
+    fireEvent.click(reply('¿Por qué Java?'))
+
+    fireEvent.click(contact(/Soy dev/))
+
+    expect(screen.getByText(/otra persona dev/)).toBeInTheDocument()
+    expect(screen.queryByText(/es verboso/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/holaaa!!/)).not.toBeInTheDocument()
+  })
+
+  it('keeps_the_conversation_when_returning_to_a_contact', () => {
+    render(<MayChat onOpenContact={vi.fn()} />)
+    fireEvent.click(contact(/reclutador/))
+    fireEvent.click(reply('¿Por qué Java?'))
+    fireEvent.click(contact(/Soy dev/))
+
+    fireEvent.click(contact(/reclutador/))
+
+    expect(screen.getAllByText(/gracias por pasarte/)).toHaveLength(1)
+    expect(screen.getByText(/es verboso/)).toBeInTheDocument()
+  })
+
+  it('explains_how_to_find_the_secret', () => {
+    render(<MayChat onOpenContact={vi.fn()} />)
+    fireEvent.click(contact(/Soy dev/))
+
+    fireEvent.click(reply('¿Algún secreto?'))
+
+    expect(screen.getByText(/abre el Símbolo del sistema del escritorio/)).toBeInTheDocument()
   })
 
   it('lets_the_duck_answer_its_own_questions', () => {
