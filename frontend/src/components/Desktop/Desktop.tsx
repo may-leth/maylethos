@@ -1,4 +1,5 @@
 import { type CSSProperties, type ReactNode, useState } from 'react'
+import { CV_FILES } from '../../content/chat.ts'
 import { useMutePreference } from '../../hooks/useMutePreference.ts'
 import { useTemporaryFlag } from '../../hooks/useTemporaryFlag.ts'
 import { useWindowManager } from '../../hooks/useWindowManager.ts'
@@ -10,6 +11,7 @@ import DuckHelper from '../DuckHelper/DuckHelper.tsx'
 import EnvelopeIcon from '../Icons/EnvelopeIcon.tsx'
 import FolderIcon from '../Icons/FolderIcon.tsx'
 import MayChatIcon from '../Icons/MayChatIcon.tsx'
+import PdfIcon from '../Icons/PdfIcon.tsx'
 import TerminalIcon from '../Icons/TerminalIcon.tsx'
 import Mailbox from '../Mailbox/Mailbox.tsx'
 import MayChat from '../MayChat/MayChat.tsx'
@@ -17,6 +19,7 @@ import ProjectExplorer from '../ProjectExplorer/ProjectExplorer.tsx'
 import Taskbar from '../Taskbar/Taskbar.tsx'
 import Terminal from '../Terminal/Terminal.tsx'
 import Window from '../Window/Window.tsx'
+import DesktopDownload from './DesktopDownload.tsx'
 import DesktopIcon from './DesktopIcon.tsx'
 import styles from './Desktop.module.css'
 
@@ -118,6 +121,11 @@ function Desktop() {
           <DesktopIcon label="Símbolo del sistema" onOpen={() => windows.open('terminal')}>
             <TerminalIcon />
           </DesktopIcon>
+          {CV_FILES.map(({ label, lang, href }) => (
+            <DesktopDownload key={href} label={label} lang={lang} href={href}>
+              <PdfIcon />
+            </DesktopDownload>
+          ))}
         </div>
         <DuckHelper
           hideOnSmallScreens={windows.active !== undefined}

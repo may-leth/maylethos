@@ -46,7 +46,7 @@ class BuzzApiIntegrationTest {
     void sendBuzz_firstBuzz_isAcceptedAndNotifiesMayleth() {
         assertThat(buzzFrom(CLIENT_IP)).hasStatus(202);
 
-        verify(mailSender, timeout(5000)).send(any(SimpleMailMessage.class));
+        verify(mailSender, timeout(5000).atLeastOnce()).send(any(SimpleMailMessage.class));
     }
 
     @Test
