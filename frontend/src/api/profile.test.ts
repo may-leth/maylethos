@@ -18,6 +18,8 @@ describe('fetchProfile', () => {
     const result = await fetchProfile()
 
     expect(result).toEqual(profile)
-    expect(fetchMock).toHaveBeenCalledWith(`${import.meta.env.VITE_API_URL}/api/me`, {})
+    expect(fetchMock).toHaveBeenCalledWith(`${import.meta.env.VITE_API_URL}/api/me`, {
+      headers: { 'Accept-Language': 'es' },
+    })
   })
 })

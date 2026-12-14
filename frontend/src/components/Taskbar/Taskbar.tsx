@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react'
+import { useLanguage } from '../../i18n/LanguageContext.ts'
+import { useTexts } from '../../i18n/useTexts.ts'
 import SpeakerIcon from '../Icons/SpeakerIcon.tsx'
 import Clock from './Clock.tsx'
 import styles from './Taskbar.module.css'
@@ -23,9 +25,12 @@ function Taskbar<Id extends string>({
   onSelectWindow,
   onToggleMute,
 }: TaskbarProps<Id>) {
+  const { language, toggleLanguage } = useLanguage()
+  const texts = useTexts()
+
   return (
     <footer className={styles.taskbar}>
-      <div className={styles.windows} role="group" aria-label="Ventanas abiertas">
+      <div className={styles.windows} role="group" aria-label={texts.taskbar.openWindows}>
         {windows.map(({ id, title, icon, active }) => (
           <button
             key={id}
@@ -43,11 +48,19 @@ function Taskbar<Id extends string>({
         <button
           type="button"
           className={styles.mute}
-          aria-label={muted ? 'Activar sonido' : 'Silenciar sonido'}
+          aria-label={muted ? texts.taskbar.unmute : texts.taskbar.mute}
           aria-pressed={muted}
           onClick={onToggleMute}
         >
           <SpeakerIcon muted={muted} />
+        </button>
+        <button
+          type="button"
+          className={styles.language}
+          aria-label={texts.taskbar.language}
+          onClick={toggleLanguage}
+        >
+          {language.toUpperCase()}
         </button>
         <Clock />
       </div>

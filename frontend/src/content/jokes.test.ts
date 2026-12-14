@@ -9,14 +9,14 @@ describe('pickJoke', () => {
   it.each([
     [0, 0],
     [0.5, 7],
-    [0.99, JOKES.length - 1],
+    [0.99, JOKES.es.length - 1],
   ])('picks_a_joke_for_random_%s', (randomValue, index) => {
-    expect(pickJoke(() => randomValue)).toBe(JOKES[index])
+    expect(pickJoke('es', () => randomValue)).toBe(JOKES.es[index])
   })
 
   it('uses_math_random_by_default', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0)
 
-    expect(pickJoke()).toBe(JOKES[0])
+    expect(pickJoke('es')).toBe(JOKES.es[0])
   })
 })

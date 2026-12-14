@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
+import LanguageProvider from '../../i18n/LanguageProvider.tsx'
 import Taskbar, { type TaskbarWindow } from './Taskbar.tsx'
 
 type Id = 'projects' | 'contact'
@@ -75,5 +76,29 @@ describe('Taskbar', () => {
     fireEvent.click(openWindows().getByRole('button', { name: 'Proyectos' }))
 
     expect(onSelectWindow).toHaveBeenCalledWith('projects')
+  })
+
+  it('shows_the_current_language', () => {
+    renderTaskbar()
+
+    expect(screen.getByRole('button', { name: 'Idioma: ES. Cambiar a inglés' })).toHaveTextContent(
+      'ES',
+    )
+  })
+
+  it('switches_the_language', () => {
+    localStorage.setItem('maylethos:language', 'es')
+    render(
+      <LanguageProvider>
+        <Taskbar windows={[]} muted={false} onSelectWindow={vi.fn()} onToggleMute={vi.fn()} />
+      </LanguageProvider>,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: /Cambiar a inglés/ }))
+
+    expect(
+      screen.getByRole('button', { name: 'Language: EN. Switch to Spanish' }),
+    ).toHaveTextContent('EN')
+    localStorage.clear()
   })
 })

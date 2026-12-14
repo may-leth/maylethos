@@ -2,20 +2,18 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { sendBuzz } from '../../api/buzz.ts'
 import photo from '../../assets/mayleth.webp'
 import {
-  BUZZ_NOTICES,
+  CHAT,
+  CHAT_EMOTICONS,
   CONTACT_EMAIL,
   CV_FILES,
   type ChatEmoticon,
   type ChatMessage,
-  EMOTICON_REPLIES,
-  GENERAL_REPLIES,
-  PERSONAS,
-  PROFILE,
   type Persona,
+  PROFILE_NAME,
   type QuickReply,
-  WELCOME,
 } from '../../content/chat.ts'
 import { useTemporaryFlag } from '../../hooks/useTemporaryFlag.ts'
+import { useLanguage } from '../../i18n/LanguageContext.ts'
 import type { ChatSound } from '../../sound/chat.ts'
 import Emoticon from '../Emoticon/Emoticon.tsx'
 import DuckIcon from '../Icons/DuckIcon.tsx'
@@ -38,17 +36,19 @@ const EMOTICON_SOUNDS: Partial<Record<ChatEmoticon, ChatSound>> = {
 }
 
 function MayChat({ onOpenContact, onSound, onQuack }: MayChatProps) {
+  const chat = CHAT[useLanguage().language]
   const titleId = useId()
   const messagesRef = useRef<HTMLOListElement>(null)
-  const [persona, setPersona] = useState<Persona>()
+  const [personaId, setPersonaId] = useState<string>()
   const [conversations, setConversations] = useState<Record<string, ChatMessage[]>>({
-    [GENERAL]: WELCOME,
+    [GENERAL]: chat.welcome,
   })
   const [buzzNotice, setBuzzNotice] = useState<string>()
   const [shaking, shake] = useTemporaryFlag(SHAKE_DURATION_MS)
   const [beating, beat] = useTemporaryFlag(HEARTBEAT_DURATION_MS)
-  const answerer = persona?.author ?? 'Mayleth'
-  const conversationId = persona?.id ?? GENERAL
+  const persona = chat.personas.find(({ id }) => id === personaId)
+  const answerer = persona?.author ?? 'mayleth'
+  const conversationId = personaId ?? GENERAL
   const messages = conversations[conversationId]
 
   useEffect(() => {
@@ -64,7 +64,7 @@ function MayChat({ onOpenContact, onSound, onQuack }: MayChatProps) {
   }
 
   function choose(next: Persona) {
-    setPersona(next)
+    setPersonaId(next.id)
     if (!conversations[next.id]) {
       setConversations((current) => ({
         ...current,
@@ -75,14 +75,14 @@ function MayChat({ onOpenContact, onSound, onQuack }: MayChatProps) {
   }
 
   function ask({ question, answer }: QuickReply) {
-    add({ author: 'Tú', text: question }, { author: answerer, ...answer() })
+    add({ author: 'visitor', text: question }, { author: answerer, ...answer() })
     onSound?.('message')
   }
 
   function sendEmoticon(emoticon: ChatEmoticon) {
     add(
-      { author: 'Tú', text: '', emoticon },
-      { author: answerer, text: EMOTICON_REPLIES[emoticon] },
+      { author: 'visitor', text: '', emoticon },
+      { author: answerer, text: chat.emoticonReplies[emoticon] },
     )
     const sound = EMOTICON_SOUNDS[emoticon]
     if (sound) {
@@ -99,31 +99,31 @@ function MayChat({ onOpenContact, onSound, onQuack }: MayChatProps) {
     shake()
     onSound?.('buzz')
     try {
-      setBuzzNotice(BUZZ_NOTICES[await sendBuzz()])
+      setBuzzNotice(chat.buzzNotices[await sendBuzz()])
     } catch {
-      setBuzzNotice(BUZZ_NOTICES.failed)
+      setBuzzNotice(chat.buzzNotices.failed)
     }
   }
 
   return (
     <div className={styles.chat}>
-      <aside className={styles.contacts} aria-label="Contactos">
+      <aside className={styles.contacts} aria-label={chat.ui.contacts}>
         <div className={styles.profile}>
           <img className={styles.avatar} src={photo} alt="" width="56" height="56" />
           <div className={styles.profileText}>
-            <strong>{PROFILE.name}</strong>
-            <span className={styles.available}>Disponible</span>
-            <span className={styles.mood}>{PROFILE.mood}</span>
+            <strong>{PROFILE_NAME}</strong>
+            <span className={styles.available}>{chat.ui.available}</span>
+            <span className={styles.mood}>{chat.mood}</span>
           </div>
         </div>
-        <h3 className={styles.group}>¿Quién eres tú? Elige uno</h3>
+        <h3 className={styles.group}>{chat.ui.chooseWho}</h3>
         <ul className={styles.list}>
-          {PERSONAS.map((option) => (
+          {chat.personas.map((option) => (
             <li key={option.id}>
               <button
                 type="button"
                 className={styles.contact}
-                aria-pressed={option === persona}
+                aria-pressed={option.id === personaId}
                 onClick={() => choose(option)}
               >
                 <span
@@ -137,8 +137,8 @@ function MayChat({ onOpenContact, onSound, onQuack }: MayChatProps) {
           ))}
         </ul>
         <div className={styles.offline}>
-          <h3 className={styles.group}>Desconectados (1)</h3>
-          <p className={styles.offlineContact}>Bugs en producción</p>
+          <h3 className={styles.group}>{chat.ui.offline}</h3>
+          <p className={styles.offlineContact}>{chat.ui.offlineContact}</p>
         </div>
       </aside>
       <section
@@ -146,19 +146,19 @@ function MayChat({ onOpenContact, onSound, onQuack }: MayChatProps) {
         aria-labelledby={titleId}
       >
         <h3 id={titleId} className={styles.title}>
-          {persona?.title ?? 'Conversación con Mayleth'}
+          {persona?.title ?? chat.ui.title}
         </h3>
         <div className={styles.toolbar}>
           <button type="button" className={styles.reply} onClick={buzz}>
-            Enviar un zumbido
+            {chat.ui.buzz}
           </button>
           {CV_FILES.map(({ label, lang, href }) => (
             <a key={href} className={styles.file} href={href} hrefLang={lang} lang={lang} download>
               {label}
             </a>
           ))}
-          <div className={styles.emoticons} role="group" aria-label="Enviar un emoticono">
-            {(Object.keys(EMOTICON_REPLIES) as ChatEmoticon[]).map((emoticon) => (
+          <div className={styles.emoticons} role="group" aria-label={chat.ui.emoticons}>
+            {CHAT_EMOTICONS.map((emoticon) => (
               <button
                 key={emoticon}
                 type="button"
@@ -173,12 +173,12 @@ function MayChat({ onOpenContact, onSound, onQuack }: MayChatProps) {
         <ol ref={messagesRef} className={styles.messages} aria-live="polite">
           {messages.map((message, index) => (
             <li key={index} className={styles.message}>
-              {message.author === 'Mayleth' && (
+              {message.author === 'mayleth' && (
                 <img className={styles.messageAvatar} src={photo} alt="" width="28" height="28" />
               )}
-              {message.author === 'El pato' && <DuckIcon className={styles.messageAvatar} />}
-              <span className={message.author === 'Tú' ? styles.visitor : styles.author}>
-                {message.author} dice:
+              {message.author === 'duck' && <DuckIcon className={styles.messageAvatar} />}
+              <span className={message.author === 'visitor' ? styles.visitor : styles.author}>
+                {chat.names[message.author]} {chat.ui.says}
               </span>
               <p className={styles.text}>
                 {message.text} {message.emoticon && <Emoticon name={message.emoticon} />}
@@ -186,11 +186,11 @@ function MayChat({ onOpenContact, onSound, onQuack }: MayChatProps) {
               {message.showsContact && (
                 <div className={styles.card}>
                   <p>
-                    Escríbeme a <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> o déjame un
-                    mensaje:
+                    {chat.ui.writeTo} <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>{' '}
+                    {chat.ui.orLeaveMessage}
                   </p>
                   <button type="button" className={styles.reply} onClick={onOpenContact}>
-                    Abrir Contacta conmigo
+                    {chat.ui.openContact}
                   </button>
                 </div>
               )}
@@ -200,8 +200,8 @@ function MayChat({ onOpenContact, onSound, onQuack }: MayChatProps) {
         <p role="status" className={styles.notice}>
           {buzzNotice}
         </p>
-        <div className={styles.replies} role="group" aria-label="Respuestas rápidas">
-          {(persona?.replies ?? GENERAL_REPLIES).map((reply) => (
+        <div className={styles.replies} role="group" aria-label={chat.ui.replies}>
+          {(persona?.replies ?? chat.generalReplies).map((reply) => (
             <button
               key={reply.label}
               type="button"
@@ -224,7 +224,7 @@ function MayChat({ onOpenContact, onSound, onQuack }: MayChatProps) {
             />
             <ellipse cx="6" cy="6" rx="2.4" ry="1.3" fill="#fff" opacity="0.6" />
           </svg>
-          <p>Así late Document Heartbeat</p>
+          <p>{chat.ui.heartbeat}</p>
         </div>
       )}
     </div>
