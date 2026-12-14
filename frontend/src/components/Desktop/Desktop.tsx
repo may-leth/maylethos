@@ -3,6 +3,7 @@ import { CV_FILES } from '../../content/chat.ts'
 import { useMutePreference } from '../../hooks/useMutePreference.ts'
 import { useTemporaryFlag } from '../../hooks/useTemporaryFlag.ts'
 import { useWindowManager } from '../../hooks/useWindowManager.ts'
+import { useLanguage } from '../../i18n/LanguageContext.ts'
 import { useTexts } from '../../i18n/useTexts.ts'
 import { type ChatSound, playChatSound } from '../../sound/chat.ts'
 import { playQuack } from '../../sound/quack.ts'
@@ -43,6 +44,7 @@ const TERMINAL_TITLE = 'C:\\WINDOWS\\system32\\cmd.exe - ssh mayleth@portfolio'
 
 function Desktop() {
   const texts = useTexts()
+  const { language } = useLanguage()
   const windows = useWindowManager<WindowId>()
   const [quacking, quack] = useTemporaryFlag(QUACK_DURATION_MS)
   const [muted, toggleMute] = useMutePreference()
@@ -89,6 +91,7 @@ function Desktop() {
       case 'chat':
         return (
           <MayChat
+            key={language}
             onOpenContact={() => openContact()}
             onSound={soundOutLoud}
             onQuack={handleQuack}
