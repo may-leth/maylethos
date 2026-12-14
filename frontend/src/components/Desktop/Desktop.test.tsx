@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fetchProject, fetchProjects } from '../../api/projects.ts'
+import { CV_FILES } from '../../content/chat.ts'
 import { playQuack } from '../../sound/quack.ts'
 import Desktop from './Desktop.tsx'
 
@@ -103,6 +104,15 @@ describe('Desktop', () => {
     fireEvent.click(icon('Símbolo del sistema'))
 
     expect(screen.getByRole('region', { name: TERMINAL })).toBeInTheDocument()
+  })
+
+  it.each(CV_FILES)('offers_the_$label_for_download_from_the_desktop', ({ label, href }) => {
+    render(<Desktop />)
+
+    const link = within(screen.getByRole('main')).getAllByRole('link', { name: label })[0]
+
+    expect(link).toHaveAttribute('href', href)
+    expect(link).toHaveAttribute('download')
   })
 
   it('opens_maychat_from_its_icon', () => {

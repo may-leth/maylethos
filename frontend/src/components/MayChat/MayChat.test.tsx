@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { sendBuzz } from '../../api/buzz.ts'
-import { BUZZ_NOTICES, CONTACT_EMAIL } from '../../content/chat.ts'
+import { BUZZ_NOTICES, CONTACT_EMAIL, CV_FILES } from '../../content/chat.ts'
 import { JOKES } from '../../content/jokes.ts'
 import MayChat from './MayChat.tsx'
 
@@ -126,6 +126,24 @@ describe('MayChat', () => {
     fireEvent.click(reply('Cuéntame algo'))
 
     expect(screen.getByText(JOKES[0])).toBeInTheDocument()
+  })
+
+  it.each(CV_FILES)('offers_the_$label_for_download', ({ label, href }) => {
+    render(<MayChat onOpenContact={vi.fn()} />)
+
+    const link = screen.getByRole('link', { name: label })
+
+    expect(link).toHaveAttribute('href', href)
+    expect(link).toHaveAttribute('download')
+  })
+
+  it('points_recruiters_to_the_cv', () => {
+    render(<MayChat onOpenContact={vi.fn()} />)
+    fireEvent.click(contact(/reclutador/))
+
+    fireEvent.click(reply('¿Me pasas tu CV?'))
+
+    expect(screen.getByText(/«CV en español» o «CV in English»/)).toBeInTheDocument()
   })
 
   it('hides_the_email_until_the_visitor_wants_to_talk', () => {
