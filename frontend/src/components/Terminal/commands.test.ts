@@ -260,4 +260,21 @@ describe('runCommand in English', () => {
     expect(suggest('c', 'en').map(({ command }) => command)).toEqual(['contact', 'cls'])
     expect(complete('sudo h', 'en')).toBe('sudo hire-mayleth')
   })
+
+  it('works_with_the_projects_in_english', async () => {
+    vi.mocked(fetchProjects).mockResolvedValue(PROJECTS)
+    vi.mocked(fetchProject).mockResolvedValue(DETAIL)
+
+    const folders = await runCommand('dir', Math.random, 'en').load!()
+    const summary = await runCommand('type document-heartbeat', Math.random, 'en').load!()
+
+    expect(folders.at(-1)).toContain('dir(s) · 0 bugs (that we know of)')
+    expect(summary.at(-1)).toBe('To see the full sheet: open document-heartbeat')
+    expect(runCommand('open document-heartbeat', Math.random, 'en').output).toEqual([
+      'Opening C:\\Projects\\document-heartbeat...',
+    ])
+    expect(runCommand('type', Math.random, 'en').output[0]).toBe(
+      'The syntax of the command is incorrect.',
+    )
+  })
 })

@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fetchProject, fetchProjects } from '../../api/projects.ts'
 import { CV_FILES } from '../../content/chat.ts'
 import LanguageProvider from '../../i18n/LanguageProvider.tsx'
+import { playChatSound } from '../../sound/chat.ts'
 import { playQuack } from '../../sound/quack.ts'
 import Desktop from './Desktop.tsx'
 
@@ -370,5 +371,15 @@ describe('Desktop', () => {
     expect(screen.getByRole('region', { name: 'Projects' })).toBeInTheDocument()
     expect(screen.getByLabelText('Address')).toHaveValue('C:\\Projects\\')
     expect(fetchProjects).toHaveBeenCalledTimes(2)
+  })
+
+  it('keeps_maychat_quiet_when_muted', () => {
+    render(<Desktop />)
+    fireEvent.click(screen.getByRole('button', { name: 'Silenciar sonido' }))
+    fireEvent.click(icon('MayChat'))
+
+    fireEvent.click(screen.getByRole('button', { name: '¿Hablamos?' }))
+
+    expect(playChatSound).not.toHaveBeenCalled()
   })
 })
