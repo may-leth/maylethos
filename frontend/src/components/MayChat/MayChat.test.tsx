@@ -58,7 +58,7 @@ describe('MayChat', () => {
     fireEvent.click(contact(/reclutador/))
 
     expect(contact(/reclutador/)).toHaveAttribute('aria-pressed', 'true')
-    expect(contact(/dev curioso/)).toHaveAttribute('aria-pressed', 'false')
+    expect(contact(/Soy dev/)).toHaveAttribute('aria-pressed', 'false')
     expect(
       screen.getByRole('heading', { name: 'Conversación con Mayleth · modo reclutador/a' }),
     ).toBeInTheDocument()
@@ -68,9 +68,9 @@ describe('MayChat', () => {
 
   it('does_not_repeat_the_greeting_when_choosing_the_same_contact', () => {
     render(<MayChat onOpenContact={vi.fn()} />)
-    fireEvent.click(contact(/dev curioso/))
+    fireEvent.click(contact(/Soy dev/))
 
-    fireEvent.click(contact(/dev curioso/))
+    fireEvent.click(contact(/Soy dev/))
 
     expect(screen.getAllByText(/otra persona dev/)).toHaveLength(1)
   })

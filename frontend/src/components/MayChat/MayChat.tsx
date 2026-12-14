@@ -25,6 +25,7 @@ type MayChatProps = {
   onQuack?: () => void
 }
 
+const GENERAL = 'general'
 const SHAKE_DURATION_MS = 800
 const HEARTBEAT_DURATION_MS = 2600
 const EMOTICON_SOUNDS: Partial<Record<ChatEmoticon, ChatSound>> = {
@@ -38,40 +39,49 @@ function MayChat({ onOpenContact, onSound, onQuack }: MayChatProps) {
   const titleId = useId()
   const messagesRef = useRef<HTMLOListElement>(null)
   const [persona, setPersona] = useState<Persona>()
-  const [messages, setMessages] = useState<ChatMessage[]>(WELCOME)
+  const [conversations, setConversations] = useState<Record<string, ChatMessage[]>>({
+    [GENERAL]: WELCOME,
+  })
   const [buzzNotice, setBuzzNotice] = useState<string>()
   const [shaking, shake] = useTemporaryFlag(SHAKE_DURATION_MS)
   const [beating, beat] = useTemporaryFlag(HEARTBEAT_DURATION_MS)
   const answerer = persona?.author ?? 'Mayleth'
+  const conversationId = persona?.id ?? GENERAL
+  const messages = conversations[conversationId]
 
   useEffect(() => {
     const list = messagesRef.current!
     list.scrollTop = list.scrollHeight
   }, [messages])
 
+  function add(...newMessages: ChatMessage[]) {
+    setConversations((current) => ({
+      ...current,
+      [conversationId]: [...current[conversationId], ...newMessages],
+    }))
+  }
+
   function choose(next: Persona) {
-    if (next !== persona) {
-      setPersona(next)
-      setMessages((current) => [...current, { author: next.author, ...next.greeting }])
+    setPersona(next)
+    if (!conversations[next.id]) {
+      setConversations((current) => ({
+        ...current,
+        [next.id]: [{ author: next.author, ...next.greeting }],
+      }))
       onSound?.('message')
     }
   }
 
   function ask({ question, answer }: QuickReply) {
-    setMessages((current) => [
-      ...current,
-      { author: 'Tú', text: question },
-      { author: answerer, ...answer() },
-    ])
+    add({ author: 'Tú', text: question }, { author: answerer, ...answer() })
     onSound?.('message')
   }
 
   function sendEmoticon(emoticon: ChatEmoticon) {
-    setMessages((current) => [
-      ...current,
+    add(
       { author: 'Tú', text: '', emoticon },
       { author: answerer, text: EMOTICON_REPLIES[emoticon] },
-    ])
+    )
     const sound = EMOTICON_SOUNDS[emoticon]
     if (sound) {
       onSound?.(sound)
@@ -104,7 +114,7 @@ function MayChat({ onOpenContact, onSound, onQuack }: MayChatProps) {
             <span className={styles.mood}>{PROFILE.mood}</span>
           </div>
         </div>
-        <h3 className={styles.group}>En línea ({PERSONAS.length})</h3>
+        <h3 className={styles.group}>¿Quién eres tú? Elige uno</h3>
         <ul className={styles.list}>
           {PERSONAS.map((option) => (
             <li key={option.id}>
