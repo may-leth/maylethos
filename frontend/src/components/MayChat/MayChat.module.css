@@ -154,6 +154,31 @@
   background: rgb(255 255 255 / 55%);
 }
 
+.file {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.875rem;
+  border: 1px solid rgb(40 110 200 / 40%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 80%);
+  color: #0b3d91;
+  text-decoration: none;
+}
+
+.file::before {
+  content: '📄 ' / '';
+}
+
+.file:hover {
+  background: #fff;
+}
+
+.file:focus-visible {
+  outline: 2px solid #0b2f6b;
+  outline-offset: 1px;
+}
+
 .emoticons {
   display: flex;
   gap: 0.25rem;

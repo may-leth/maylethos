@@ -4,6 +4,7 @@ import photo from '../../assets/mayleth.webp'
 import {
   BUZZ_NOTICES,
   CONTACT_EMAIL,
+  CV_FILES,
   type ChatEmoticon,
   type ChatMessage,
   EMOTICON_REPLIES,
@@ -150,6 +151,11 @@ function MayChat({ onOpenContact, onSound, onQuack }: MayChatProps) {
           <button type="button" className={styles.reply} onClick={buzz}>
             Enviar un zumbido
           </button>
+          {CV_FILES.map(({ label, lang, href }) => (
+            <a key={href} className={styles.file} href={href} hrefLang={lang} lang={lang} download>
+              {label}
+            </a>
+          ))}
           <div className={styles.emoticons} role="group" aria-label="Enviar un emoticono">
             {(Object.keys(EMOTICON_REPLIES) as ChatEmoticon[]).map((emoticon) => (
               <button

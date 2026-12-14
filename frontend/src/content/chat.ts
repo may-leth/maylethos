@@ -33,6 +33,11 @@ export const PROFILE = {
   mood: '📖 Leyendo: un libro de fantasía',
 }
 
+export const CV_FILES = [
+  { label: 'CV en español', lang: 'es', href: '/cv/CV_Desarrolladora_Java_Mayleth_Carrascal.pdf' },
+  { label: 'CV in English', lang: 'en', href: '/cv/CV_Java_Developer_Mayleth_Carrascal.pdf' },
+]
+
 export const CONTACT_EMAIL = 'mayleth9609@gmail.com'
 
 const says = (text: string, emoticon?: EmoticonName) => () => ({ text, emoticon })
@@ -96,6 +101,14 @@ export const PERSONAS: Persona[] = [
     },
     replies: [
       WHO_ARE_YOU,
+      {
+        label: '¿Me pasas tu CV?',
+        question: '¿me pasas tu CV?',
+        answer: says(
+          'claro!! lo tienes arriba, en «CV en español» o «CV in English». Se descarga directamente ✨',
+          'smile',
+        ),
+      },
       {
         label: '¿Qué buscas?',
         question: '¿qué buscas?',
