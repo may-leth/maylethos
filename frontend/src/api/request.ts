@@ -1,5 +1,11 @@
 const API_URL = import.meta.env.VITE_API_URL
 
+let apiLanguage = 'es'
+
+type RequestOptions = Omit<RequestInit, 'headers'> & {
+  headers?: Record<string, string>
+}
+
 export class ApiError extends Error {
   readonly response: Response
 
@@ -9,8 +15,15 @@ export class ApiError extends Error {
   }
 }
 
-export async function request(path: string, init: RequestInit): Promise<Response> {
-  const response = await fetch(`${API_URL}${path}`, init)
+export function setApiLanguage(language: string) {
+  apiLanguage = language
+}
+
+export async function request(path: string, init: RequestOptions): Promise<Response> {
+  const response = await fetch(`${API_URL}${path}`, {
+    ...init,
+    headers: { 'Accept-Language': apiLanguage, ...init.headers },
+  })
   if (!response.ok) {
     throw new ApiError(response)
   }

@@ -21,6 +21,7 @@ describe('sendBuzz', () => {
     expect(result).toBe('sent')
     expect(fetchMock).toHaveBeenCalledWith(`${import.meta.env.VITE_API_URL}/api/buzz`, {
       method: 'POST',
+      headers: { 'Accept-Language': 'es' },
     })
   })
 

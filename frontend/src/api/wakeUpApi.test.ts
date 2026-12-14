@@ -13,7 +13,10 @@ describe('wakeUpApi', () => {
 
     await wakeUpApi(signal)
 
-    expect(fetchMock).toHaveBeenCalledWith(`${import.meta.env.VITE_API_URL}/api/me`, { signal })
+    expect(fetchMock).toHaveBeenCalledWith(`${import.meta.env.VITE_API_URL}/api/me`, {
+      signal,
+      headers: { 'Accept-Language': 'es' },
+    })
   })
 
   it('rejects_when_the_api_responds_with_an_error', async () => {
