@@ -2,6 +2,9 @@ import { fetchProfile } from '../../api/profile.ts'
 import { fetchProject, fetchProjects } from '../../api/projects.ts'
 import { ApiError } from '../../api/request.ts'
 import { pickJoke } from '../../content/jokes.ts'
+import type { Texts } from '../../i18n/es.ts'
+import type { Language } from '../../i18n/LanguageContext.ts'
+import { TEXTS } from '../../i18n/useTexts.ts'
 
 export type CommandResult = {
   output: string[]
@@ -15,47 +18,48 @@ export type CommandInfo = {
   description: string
 }
 
-type Handler = (random: () => number) => CommandResult
-type ProjectHandler = (slug: string) => CommandResult
+type TerminalTexts = Texts['terminal']
+type Context = {
+  language: Language
+  random: () => number
+  texts: TerminalTexts
+}
+type Handler = (context: Context) => CommandResult
+type ProjectHandler = (slug: string, texts: TerminalTexts) => CommandResult
 
-export const COMMANDS: CommandInfo[] = [
-  { command: 'help', description: 'qué puedo hacer' },
-  { command: 'whoami', description: 'quién soy' },
-  { command: 'dir', description: 'mis proyectos' },
-  { command: 'type', description: 'resumen de un proyecto' },
-  { command: 'open', description: 'abrir un proyecto' },
-  { command: 'contacto', description: 'escríbeme' },
-  { command: 'sudo contratar-mayleth', description: 'ya sabes' },
-  { command: 'cls', description: 'limpiar pantalla' },
-]
+export const COMMANDS: Record<Language, CommandInfo[]> = {
+  es: TEXTS.es.terminal.commands,
+  en: TEXTS.en.terminal.commands,
+}
 
-const HIDDEN_FILES = [' <OCULTO> cuac.exe', ' <OCULTO> fortune.exe']
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/
-const NOT_FOUND = 'El sistema no puede encontrar el archivo especificado.'
 
-const help: Handler = () => ({
+const help: Handler = ({ language, texts }) => ({
   output: [
-    `Comandos: ${COMMANDS.map(({ command }) => command).join(' · ')}`,
-    'Dicen que hay comandos secretos... prueba dir /a',
+    `${texts.commandList} ${COMMANDS[language].map(({ command }) => command).join(' · ')}`,
+    texts.secretHint,
   ],
 })
 const whoami: Handler = () => ({ output: ['GET /api/me'], load: loadProfile })
-const dir: Handler = () => ({ output: ['GET /api/projects'], load: loadProjects })
-const dirAll: Handler = () => ({ output: ['GET /api/projects'], load: loadAllFiles })
+const dir: Handler = ({ texts }) => ({
+  output: ['GET /api/projects'],
+  load: () => loadProjects(texts),
+})
+const dirAll: Handler = ({ texts }) => ({
+  output: ['GET /api/projects'],
+  load: () => loadAllFiles(texts),
+})
 const clear: Handler = () => ({ output: [], action: 'clear' })
-const contact: Handler = () => ({
-  output: ['Abriendo Contacta conmigo...'],
+const contact: Handler = ({ texts }) => ({
+  output: [texts.openingContact],
   action: 'open-contact',
 })
-const hire: Handler = () => ({
-  output: [
-    '[sudo] contraseña para reclutador/a: ********',
-    'Permiso concedido. Abriendo Contacta conmigo...',
-  ],
+const hire: Handler = ({ texts }) => ({
+  output: [texts.sudoPassword, texts.sudoGranted],
   action: 'open-contact',
 })
-const quack: Handler = () => ({ output: ['¡CUAC!'], action: 'quack' })
-const fortune: Handler = (random) => ({ output: [pickJoke(random)] })
+const quack: Handler = ({ texts }) => ({ output: [texts.quack], action: 'quack' })
+const fortune: Handler = ({ language, random }) => ({ output: [pickJoke(language, random)] })
 
 const HANDLERS = new Map<string, Handler>([
   ['help', help],
@@ -67,19 +71,23 @@ const HANDLERS = new Map<string, Handler>([
   ['cls', clear],
   ['clear', clear],
   ['contacto', contact],
+  ['contact', contact],
   ['sudo contratar-mayleth', hire],
+  ['sudo hire-mayleth', hire],
   ['cuac', quack],
   ['cuac.exe', quack],
+  ['quack', quack],
+  ['quack.exe', quack],
   ['fortune', fortune],
   ['fortune.exe', fortune],
 ])
 
-const typeProject: ProjectHandler = (slug) => ({
+const typeProject: ProjectHandler = (slug, texts) => ({
   output: [`GET /api/projects/${slug}`],
-  load: () => loadProjectSummary(slug),
+  load: () => loadProjectSummary(slug, texts),
 })
-const openProject: ProjectHandler = (slug) => ({
-  output: [`Abriendo C:\\Proyectos\\${slug}...`],
+const openProject: ProjectHandler = (slug, texts) => ({
+  output: [texts.opening(slug)],
   openProject: slug,
 })
 
@@ -88,51 +96,52 @@ const PROJECT_HANDLERS = new Map<string, ProjectHandler>([
   ['open', openProject],
 ])
 
-export function runCommand(input: string, random: () => number = Math.random): CommandResult {
+export function runCommand(
+  input: string,
+  random: () => number = Math.random,
+  language: Language = 'es',
+): CommandResult {
+  const texts = TEXTS[language].terminal
   const command = input.trim().toLowerCase()
   const handler = HANDLERS.get(command)
   if (handler) {
-    return handler(random)
+    return handler({ language, random, texts })
   }
   if (command.startsWith('rm ')) {
-    return { output: ['rm: buen intento. Este backend tiene backups.'] }
+    return { output: [texts.rm] }
   }
   const [name, ...rest] = command.split(/\s+/)
   const projectHandler = PROJECT_HANDLERS.get(name)
   if (projectHandler) {
-    return runProjectCommand(name, rest.join(' '), projectHandler)
+    return runProjectCommand(name, rest.join(' '), projectHandler, texts)
   }
-  return {
-    output: [
-      `'${input.trim()}' no se reconoce como un comando interno o externo,`,
-      'programa o archivo por lotes ejecutable. Prueba con help.',
-    ],
-  }
+  return { output: texts.unknown(input.trim()) }
 }
 
-export function suggest(input: string): CommandInfo[] {
+export function suggest(input: string, language: Language = 'es'): CommandInfo[] {
   const query = input.trim().toLowerCase()
-  return query ? COMMANDS.filter(({ command }) => command.startsWith(query)) : COMMANDS
+  const commands = COMMANDS[language]
+  return query ? commands.filter(({ command }) => command.startsWith(query)) : commands
 }
 
-export function complete(input: string): string | undefined {
-  const [match] = suggest(input)
+export function complete(input: string, language: Language = 'es'): string | undefined {
+  const [match] = suggest(input, language)
   return input && match && match.command !== input ? match.command : undefined
 }
 
-function runProjectCommand(name: string, slug: string, handler: ProjectHandler): CommandResult {
+function runProjectCommand(
+  name: string,
+  slug: string,
+  handler: ProjectHandler,
+  texts: TerminalTexts,
+): CommandResult {
   if (!slug) {
-    return {
-      output: [
-        'La sintaxis del comando no es correcta.',
-        `Uso: ${name} <proyecto>. Escribe dir para ver los proyectos.`,
-      ],
-    }
+    return { output: texts.syntax(name) }
   }
   if (!SLUG.test(slug)) {
-    return { output: [NOT_FOUND] }
+    return { output: [texts.notFound] }
   }
-  return handler(slug)
+  return handler(slug, texts)
 }
 
 async function loadProfile(): Promise<string[]> {
@@ -145,27 +154,27 @@ async function loadProjectFolders(): Promise<string[]> {
   return projects.map(({ slug }) => ` <DIR>  ${slug}`)
 }
 
-async function loadProjects(): Promise<string[]> {
+async function loadProjects(texts: TerminalTexts): Promise<string[]> {
   const folders = await loadProjectFolders()
-  return [...folders, `        ${folders.length} directorios · 0 bugs (que sepamos)`]
+  return [...folders, texts.folders(folders.length)]
 }
 
-async function loadAllFiles(): Promise<string[]> {
-  return [...(await loadProjectFolders()), ...HIDDEN_FILES]
+async function loadAllFiles(texts: TerminalTexts): Promise<string[]> {
+  return [...(await loadProjectFolders()), ...texts.hiddenFiles]
 }
 
-async function loadProjectSummary(slug: string): Promise<string[]> {
+async function loadProjectSummary(slug: string, texts: TerminalTexts): Promise<string[]> {
   try {
     const project = await fetchProject(slug)
     return [
       project.title,
       project.summary,
       `Stack: ${project.stack.join(', ')}`,
-      `Para ver la ficha completa: open ${slug}`,
+      texts.fullSheet(slug),
     ]
   } catch (error) {
     if (error instanceof ApiError && error.response.status === 404) {
-      return [NOT_FOUND]
+      return [texts.notFound]
     }
     throw error
   }

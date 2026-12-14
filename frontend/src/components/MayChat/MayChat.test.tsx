@@ -144,7 +144,7 @@ describe('MayChat', () => {
 
     fireEvent.click(reply('Cuéntame algo'))
 
-    expect(screen.getByText(JOKES[0])).toBeInTheDocument()
+    expect(screen.getByText(JOKES.es[0])).toBeInTheDocument()
   })
 
   it.each(CV_FILES)('offers_the_$label_for_download', ({ label, href }) => {

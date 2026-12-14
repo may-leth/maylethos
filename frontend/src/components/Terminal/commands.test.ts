@@ -113,15 +113,15 @@ describe('runCommand', () => {
   })
 
   it.each([
-    [0, JOKES[0]],
-    [0.5, JOKES[7]],
-    [0.99, JOKES[13]],
+    [0, JOKES.es[0]],
+    [0.5, JOKES.es[7]],
+    [0.99, JOKES.es[13]],
   ])('tells_a_fortune_for_random_%s', (randomValue, joke) => {
     expect(runCommand('fortune', () => randomValue)).toEqual({ output: [joke] })
   })
 
   it('tells_a_fortune_with_fortune_exe', () => {
-    expect(runCommand('fortune.exe', () => 0)).toEqual({ output: [JOKES[0]] })
+    expect(runCommand('fortune.exe', () => 0)).toEqual({ output: [JOKES.es[0]] })
   })
 
   it('shows_a_project_summary_with_type', async () => {
@@ -204,7 +204,7 @@ describe('runCommand', () => {
 
 describe('suggest', () => {
   it('suggests_every_command_for_an_empty_input', () => {
-    expect(suggest('  ')).toEqual(COMMANDS)
+    expect(suggest('  ')).toEqual(COMMANDS.es)
   })
 
   it('suggests_the_commands_that_start_with_the_input', () => {
@@ -228,5 +228,36 @@ describe('complete', () => {
 
   it.each(['', 'xyz', 'cls'])('does_not_complete_%j', (input) => {
     expect(complete(input)).toBeUndefined()
+  })
+})
+
+describe('runCommand in English', () => {
+  it('lists_the_english_commands', () => {
+    expect(runCommand('help', Math.random, 'en').output[0]).toBe(
+      'Commands: help · whoami · dir · type · open · contact · sudo hire-mayleth · cls',
+    )
+  })
+
+  it.each([
+    ['contact', 'open-contact'],
+    ['sudo hire-mayleth', 'open-contact'],
+    ['quack', 'quack'],
+  ])('runs_the_english_alias_%s', (command, action) => {
+    expect(runCommand(command, Math.random, 'en').action).toBe(action)
+  })
+
+  it('tells_a_joke_in_english', () => {
+    expect(runCommand('fortune', () => 0, 'en')).toEqual({ output: [JOKES.en[0]] })
+  })
+
+  it('explains_unknown_commands_in_english', () => {
+    expect(runCommand('xyz', Math.random, 'en').output[0]).toBe(
+      "'xyz' is not recognized as an internal or external command,",
+    )
+  })
+
+  it('suggests_and_completes_the_english_commands', () => {
+    expect(suggest('c', 'en').map(({ command }) => command)).toEqual(['contact', 'cls'])
+    expect(complete('sudo h', 'en')).toBe('sudo hire-mayleth')
   })
 })

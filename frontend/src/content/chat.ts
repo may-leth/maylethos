@@ -219,7 +219,11 @@ export const PERSONAS: Persona[] = [
           'lee fantasía (muchísima), juega a videojuegos, ve anime y va a todos los eventos tech que puede. Y se ríe. Siempre se ríe, hasta de los bugs',
         ),
       },
-      { label: 'Cuéntame algo', question: 'cuéntame algo', answer: () => ({ text: pickJoke() }) },
+      {
+        label: 'Cuéntame algo',
+        question: 'cuéntame algo',
+        answer: () => ({ text: pickJoke('es') }),
+      },
     ],
   },
 ]

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { pickJoke } from '../../content/jokes.ts'
+import { useLanguage } from '../../i18n/LanguageContext.ts'
 import { useTexts } from '../../i18n/useTexts.ts'
 import { readStored, writeStored } from '../../storage/safeStorage.ts'
 import DuckIcon from '../Icons/DuckIcon.tsx'
@@ -30,6 +31,7 @@ function DuckHelper({
   onQuack,
 }: DuckHelperProps) {
   const texts = useTexts()
+  const { language } = useLanguage()
   const [open, setOpen] = useState(() => readStored(SEEN_KEY) === null)
   const [reply, setReply] = useState<Reply | null>(null)
 
@@ -43,7 +45,7 @@ function DuckHelper({
   }
 
   function tellJoke() {
-    setReply({ kind: 'joke', text: pickJoke() })
+    setReply({ kind: 'joke', text: pickJoke(language) })
   }
 
   function toggle() {
