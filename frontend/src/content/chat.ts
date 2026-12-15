@@ -32,7 +32,7 @@ export type Persona = {
   replies: QuickReply[]
 }
 
-type ChatContent = {
+export type ChatContent = {
   names: Record<Speaker, string>
   mood: string
   ui: {
