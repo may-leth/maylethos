@@ -61,6 +61,12 @@ maylethos:
     max-per-day: 20
     notification-recipient: ${CONTACT_NOTIFICATION_RECIPIENT:inbox@maylethos.local}
     notification-sender: ${CONTACT_NOTIFICATION_SENDER:noreply@maylethos.local}
+  bugsweeper:
+    game-ttl: 1h
+    client-window: 1h
+    max-games-per-client: 60
+    max-scores-per-client: 5
+    blocked-words: [ puta, puto, mierda, polla, coño, cabron, gilipollas, follar, fuck, shit, bitch, nazi ]
 
 management:
   endpoint:

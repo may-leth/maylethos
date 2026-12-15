@@ -68,6 +68,8 @@ I chose Windows XP for two reasons. Other portfolios styled after Windows 98 ins
 
 Behind the desktop there is a real backend, built the way I would build one at work: contract-first, modular, tested against real databases, deployed with continuous delivery and designed with privacy in mind.
 
+I also wanted this portfolio to be part of my learning, not just a shop window. Every window is an excuse to try something new, and I have had a lot of fun adding things to it.
+
 This repository is a monorepo:
 
 | Folder | Content |
@@ -155,6 +157,10 @@ flowchart LR
 | `GET` | `/api/projects` | Projects, in my chosen order | `200` |
 | `GET` | `/api/projects/{slug}` | Project details, decisions and videos | `200` · `404` |
 | `POST` | `/api/contact` | Sends me a message | `202` · `400` · `429` with `Retry-After` |
+| `POST` | `/api/bugsweeper/games` | Starts a Bugsweeper game | `201` · `429` |
+| `POST` | `/api/bugsweeper/games/{gameId}/finish` | Finishes a won game; the server measures the time | `200` · `404` · `409` |
+| `POST` | `/api/bugsweeper/games/{gameId}/score` | Saves the time under a nickname | `201` · `400` · `404` · `409` · `429` |
+| `GET` | `/api/bugsweeper/scores` | Top 10 ranking | `200` |
 
 Every error uses `application/problem+json` ([RFC 9457](https://www.rfc-editor.org/rfc/rfc9457)):
 
@@ -271,6 +277,9 @@ The free API sleeps, so the desktop starts with an XP-style boot screen that wai
 
 ### An accessible desktop
 Icons and controls are real buttons, opening a window moves focus into it and closing it returns focus to whatever opened it, Escape closes windows, and errors are announced to screen readers. On phones, windows fill the screen with a back arrow and 44 px touch targets.
+
+### A ranking where the server keeps the time
+Bugsweeper games start and finish on the server, which measures the time, and each game can be saved once. Each nickname keeps only its best time through a single PostgreSQL upsert. The known limit, that a win cannot be verified, is explained in [ADR 0001](docs/adr/0001-bugsweeper-ranking.md).
 
 ## How I work
 
