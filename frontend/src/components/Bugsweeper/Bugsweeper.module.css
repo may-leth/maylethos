@@ -229,6 +229,147 @@
   font-size: 0.75rem;
 }
 
+.toolbar {
+  display: flex;
+  align-self: stretch;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.record {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0;
+  font-size: 0.75rem;
+}
+
+.record svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.rankingButton {
+  min-height: 28px;
+  padding: 0 0.625rem;
+  border: 1px solid #003c74;
+  border-radius: 3px;
+  background: linear-gradient(#fff, #ece9d8 85%, #d6d0c0);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.rankingButton:focus-visible {
+  outline: 1px dotted #000;
+  outline-offset: -4px;
+}
+
+.scoreForm {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.nickname {
+  min-height: 28px;
+  padding: 0 0.375rem;
+  border: 1px solid #7f9db9;
+  font: inherit;
+}
+
+.nickname:focus-visible {
+  outline: 2px solid #316ac5;
+  outline-offset: 0;
+}
+
+.dialogBody .rules {
+  color: #4a4a4a;
+  font-size: 0.6875rem;
+}
+
+.dialogBody .formError {
+  color: #a01000;
+}
+
+.rankingView {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  width: min(18rem, 100%);
+  font-size: 0.8125rem;
+}
+
+.rankingView p {
+  margin: 0;
+}
+
+.rankingTitle {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.rankingFrame {
+  border: 2px solid;
+  border-color: #7b7b7b #fff #fff #7b7b7b;
+}
+
+.ranking {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: #fff;
+}
+
+.ranking th,
+.ranking td {
+  padding: 0.25rem 0.5rem;
+  border-bottom: 1px solid #eee;
+  text-align: left;
+  font-weight: normal;
+}
+
+.ranking thead th {
+  border-bottom-color: #c5c2b2;
+  background: linear-gradient(#fff, #ebeadb);
+}
+
+.ranking td:last-child,
+.ranking th:last-child {
+  text-align: right;
+}
+
+.ranking tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.ranking svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+.first > * {
+  background: #fff3c4;
+  font-weight: bold;
+}
+
+.ranking .first th {
+  font-weight: bold;
+}
+
+.mine > * {
+  background: #316ac5;
+  color: #fff;
+}
+
+.rankingNote {
+  color: #4a4a4a;
+  font-size: 0.75rem;
+}
+
 @media (pointer: coarse) {
   .hint {
     display: none;
