@@ -1,22 +1,21 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { sendBuzz } from '../../api/buzz.ts'
-import photo from '../../assets/mayleth.webp'
 import {
   CHAT,
   CHAT_EMOTICONS,
-  CONTACT_EMAIL,
   CV_FILES,
   type ChatEmoticon,
   type ChatMessage,
   type Persona,
-  PROFILE_NAME,
   type QuickReply,
 } from '../../content/chat.ts'
 import { useTemporaryFlag } from '../../hooks/useTemporaryFlag.ts'
 import { useLanguage } from '../../i18n/LanguageContext.ts'
 import type { ChatSound } from '../../sound/chat.ts'
 import Emoticon from '../Emoticon/Emoticon.tsx'
-import DuckIcon from '../Icons/DuckIcon.tsx'
+import ChatContacts from './ChatContacts.tsx'
+import ChatMessageItem from './ChatMessageItem.tsx'
+import Heartbeat from './Heartbeat.tsx'
 import styles from './MayChat.module.css'
 
 type MayChatProps = {
@@ -108,40 +107,7 @@ function MayChat({ onOpenContact, onSound, onQuack, onOpenBugsweeper }: MayChatP
 
   return (
     <div className={styles.chat}>
-      <aside className={styles.contacts} aria-label={chat.ui.contacts}>
-        <div className={styles.profile}>
-          <img className={styles.avatar} src={photo} alt="" width="56" height="56" />
-          <div className={styles.profileText}>
-            <strong>{PROFILE_NAME}</strong>
-            <span className={styles.available}>{chat.ui.available}</span>
-            <span className={styles.mood}>{chat.mood}</span>
-          </div>
-        </div>
-        <h3 className={styles.group}>{chat.ui.chooseWho}</h3>
-        <ul className={styles.list}>
-          {chat.personas.map((option) => (
-            <li key={option.id}>
-              <button
-                type="button"
-                className={styles.contact}
-                aria-pressed={option.id === personaId}
-                onClick={() => choose(option)}
-              >
-                <span
-                  className={option.away ? `${styles.dot} ${styles.away}` : styles.dot}
-                  aria-hidden="true"
-                />
-                <strong>{option.name}</strong>
-                <span className={styles.status}>{option.status}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-        <div className={styles.offline}>
-          <h3 className={styles.group}>{chat.ui.offline}</h3>
-          <p className={styles.offlineContact}>{chat.ui.offlineContact}</p>
-        </div>
-      </aside>
+      <ChatContacts chat={chat} personaId={personaId} onChoose={choose} />
       <section
         className={shaking ? `${styles.conversation} ${styles.shaking}` : styles.conversation}
         aria-labelledby={titleId}
@@ -173,36 +139,13 @@ function MayChat({ onOpenContact, onSound, onQuack, onOpenBugsweeper }: MayChatP
         </div>
         <ol ref={messagesRef} className={styles.messages} aria-live="polite">
           {messages.map((message, index) => (
-            <li key={index} className={styles.message}>
-              {message.author === 'mayleth' && (
-                <img className={styles.messageAvatar} src={photo} alt="" width="28" height="28" />
-              )}
-              {message.author === 'duck' && <DuckIcon className={styles.messageAvatar} />}
-              <span className={message.author === 'visitor' ? styles.visitor : styles.author}>
-                {chat.names[message.author]} {chat.ui.says}
-              </span>
-              <p className={styles.text}>
-                {message.text} {message.emoticon && <Emoticon name={message.emoticon} />}
-              </p>
-              {message.showsContact && (
-                <div className={styles.card}>
-                  <p>
-                    {chat.ui.writeTo} <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>{' '}
-                    {chat.ui.orLeaveMessage}
-                  </p>
-                  <button type="button" className={styles.reply} onClick={onOpenContact}>
-                    {chat.ui.openContact}
-                  </button>
-                </div>
-              )}
-              {message.showsGame && (
-                <div className={styles.card}>
-                  <button type="button" className={styles.reply} onClick={onOpenBugsweeper}>
-                    {chat.ui.playBugsweeper}
-                  </button>
-                </div>
-              )}
-            </li>
+            <ChatMessageItem
+              key={index}
+              message={message}
+              chat={chat}
+              onOpenContact={onOpenContact}
+              onOpenBugsweeper={onOpenBugsweeper}
+            />
           ))}
         </ol>
         <p role="status" className={styles.notice}>
@@ -221,20 +164,7 @@ function MayChat({ onOpenContact, onSound, onQuack, onOpenBugsweeper }: MayChatP
           ))}
         </div>
       </section>
-      {beating && (
-        <div className={styles.heartbeat} aria-hidden="true">
-          <svg viewBox="0 0 20 18">
-            <path
-              d="M10 17s-9-5.4-9-11.2A4.8 4.8 0 0 1 10 3a4.8 4.8 0 0 1 9 2.8C19 11.6 10 17 10 17z"
-              fill="#e8364f"
-              stroke="#8a1022"
-              strokeWidth="0.6"
-            />
-            <ellipse cx="6" cy="6" rx="2.4" ry="1.3" fill="#fff" opacity="0.6" />
-          </svg>
-          <p>{chat.ui.heartbeat}</p>
-        </div>
-      )}
+      {beating && <Heartbeat text={chat.ui.heartbeat} />}
     </div>
   )
 }
