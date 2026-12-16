@@ -20,6 +20,7 @@ export const es = {
     chat: 'MayChat',
     terminal: 'Símbolo del sistema',
     bugsweeper: 'Buscabugs',
+    ranking: 'Ranking de Buscabugs',
   },
   duck: {
     name: 'Patito ayudante',
@@ -169,7 +170,6 @@ export const es = {
     noRecord: 'Aún no hay récord. ¡Estrénalo!',
     secondsShort: (seconds: number) => `${seconds} s`,
     rankingButton: 'Ranking',
-    rankingTitle: 'Ranking de Buscabugs',
     position: '#',
     nickname: 'Mote',
     time: 'Tiempo',
@@ -178,7 +178,6 @@ export const es = {
     rankingUnavailable: 'El ranking no está disponible ahora mismo.',
     emptyRanking: 'Nadie ha guardado su tiempo todavía.',
     bestPerNickname: 'Se guarda el mejor tiempo de cada mote.',
-    backToGame: 'Volver al juego',
     newRecordTitle: '¡Nuevo récord!',
     newRecord: (seconds: number) => `Has terminado en ${seconds} s, el mejor tiempo hasta ahora.`,
     wonIn: (seconds: number) => `Has encontrado los 10 bugs en ${seconds} s.`,

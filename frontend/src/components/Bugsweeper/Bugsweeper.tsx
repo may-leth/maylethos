@@ -1,11 +1,10 @@
-import { type CSSProperties, type MouseEvent, useEffect, useRef, useState } from 'react'
+import { type CSSProperties, type MouseEvent, useEffect, useState } from 'react'
 import type { SavedScore } from '../../api/bugsweeper.ts'
 import { bugsLeft, type Cell, isOver, newGame, reveal, toggleFlag } from '../../games/bugsweeper.ts'
 import type { Texts } from '../../i18n/es.ts'
 import { useTexts } from '../../i18n/useTexts.ts'
 import BugIcon from '../Icons/BugIcon.tsx'
 import Face from './Face.tsx'
-import RankingView from './RankingView.tsx'
 import RecordLine from './RecordLine.tsx'
 import ResultDialog from './ResultDialog.tsx'
 import { useRankedGame } from './useRankedGame.ts'
@@ -55,14 +54,15 @@ function contentOf(cell: Cell) {
   return cell.neighbours === 0 ? '' : cell.neighbours
 }
 
-function Bugsweeper() {
+type BugsweeperProps = {
+  onOpenRanking: (highlight?: string) => void
+}
+
+function Bugsweeper({ onOpenRanking }: BugsweeperProps) {
   const texts = useTexts().bugsweeper
-  const rankingButtonRef = useRef<HTMLButtonElement>(null)
-  const backFromRankingRef = useRef(false)
   const [game, setGame] = useState(newGame)
   const [seconds, setSeconds] = useState(0)
   const [flagMode, setFlagMode] = useState(false)
-  const [view, setView] = useState<'board' | 'ranking'>('board')
   const [saved, setSaved] = useState<SavedScore>()
   const { ranking, reload } = useRanking()
   const ranked = useRankedGame()
@@ -79,15 +79,6 @@ function Bugsweeper() {
     )
     return () => clearInterval(intervalId)
   }, [game.status])
-
-  useEffect(() => {
-    if (view === 'board' && backFromRankingRef.current) {
-      backFromRankingRef.current = false
-      if (!over) {
-        rankingButtonRef.current!.focus()
-      }
-    }
-  }, [view, over])
 
   function restart() {
     setGame(newGame())
@@ -115,20 +106,7 @@ function Bugsweeper() {
   function showSaved(score: SavedScore) {
     setSaved(score)
     void reload()
-    setView('ranking')
-  }
-
-  function backToBoard() {
-    backFromRankingRef.current = true
-    setView('board')
-  }
-
-  if (view === 'ranking') {
-    return (
-      <div className={styles.game}>
-        <RankingView ranking={ranking} highlight={saved?.nickname} onBack={backToBoard} />
-      </div>
-    )
+    onOpenRanking(score.nickname)
   }
 
   return (
@@ -136,10 +114,9 @@ function Bugsweeper() {
       <div className={styles.toolbar}>
         <RecordLine ranking={ranking} />
         <button
-          ref={rankingButtonRef}
           type="button"
           className={styles.rankingButton}
-          onClick={() => setView('ranking')}
+          onClick={() => onOpenRanking(saved?.nickname)}
         >
           {texts.rankingButton}
         </button>
@@ -196,7 +173,7 @@ function Bugsweeper() {
               saved={saved}
               onSave={ranked.save}
               onSaved={showSaved}
-              onShowRanking={() => setView('ranking')}
+              onShowRanking={() => onOpenRanking(saved?.nickname)}
               onPlayAgain={restart}
             />
           )}

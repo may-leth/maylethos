@@ -403,4 +403,14 @@ describe('Desktop', () => {
 
     expect(screen.getByRole('region', { name: 'Buscabugs' })).toHaveFocus()
   })
+
+  it('opens_the_bugsweeper_ranking_in_its_own_window', () => {
+    render(<Desktop />)
+    fireEvent.click(icon('Buscabugs'))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ranking' }))
+
+    expect(screen.getByRole('region', { name: 'Ranking de Buscabugs' })).toHaveFocus()
+    expect(screen.getByRole('region', { name: 'Buscabugs' })).toBeInTheDocument()
+  })
 })

@@ -9,6 +9,7 @@ import { type ChatSound, playChatSound } from '../../sound/chat.ts'
 import { playQuack } from '../../sound/quack.ts'
 import a11y from '../../styles/a11y.module.css'
 import Bugsweeper from '../Bugsweeper/Bugsweeper.tsx'
+import RankingView from '../Bugsweeper/RankingView.tsx'
 import DuckFlock from '../DuckFlock/DuckFlock.tsx'
 import DuckHelper from '../DuckHelper/DuckHelper.tsx'
 import BugsweeperIcon from '../Icons/BugsweeperIcon.tsx'
@@ -17,6 +18,7 @@ import FolderIcon from '../Icons/FolderIcon.tsx'
 import MayChatIcon from '../Icons/MayChatIcon.tsx'
 import PdfIcon from '../Icons/PdfIcon.tsx'
 import TerminalIcon from '../Icons/TerminalIcon.tsx'
+import TrophyIcon from '../Icons/TrophyIcon.tsx'
 import Mailbox from '../Mailbox/Mailbox.tsx'
 import MayChat from '../MayChat/MayChat.tsx'
 import ProjectExplorer from '../ProjectExplorer/ProjectExplorer.tsx'
@@ -27,7 +29,7 @@ import DesktopDownload from './DesktopDownload.tsx'
 import DesktopIcon from './DesktopIcon.tsx'
 import styles from './Desktop.module.css'
 
-type WindowId = 'projects' | 'contact' | 'chat' | 'terminal' | 'bugsweeper'
+type WindowId = 'projects' | 'contact' | 'chat' | 'terminal' | 'bugsweeper' | 'ranking'
 
 type WindowInfo = {
   icon: ReactNode
@@ -40,6 +42,7 @@ const WINDOWS: Record<WindowId, WindowInfo> = {
   chat: { icon: <MayChatIcon />, size: 'wide' },
   terminal: { icon: <TerminalIcon />, size: 'wide' },
   bugsweeper: { icon: <BugsweeperIcon />, size: 'compact' },
+  ranking: { icon: <TrophyIcon />, size: 'compact' },
 }
 
 const SLOT_CLASSES = {
@@ -59,6 +62,7 @@ function Desktop() {
   const [muted, toggleMute] = useMutePreference()
   const [contactSubject, setContactSubject] = useState<string>()
   const [projectSlug, setProjectSlug] = useState<string>()
+  const [ranking, setRanking] = useState<{ highlight?: string; version: number }>({ version: 0 })
 
   function openContact(subject?: string) {
     setContactSubject(subject)
@@ -68,6 +72,11 @@ function Desktop() {
   function openProjects(slug?: string) {
     setProjectSlug(slug)
     windows.open('projects')
+  }
+
+  function openRanking(highlight?: string) {
+    setRanking((current) => ({ highlight, version: current.version + 1 }))
+    windows.open('ranking')
   }
 
   function quackOutLoud() {
@@ -116,7 +125,9 @@ function Desktop() {
           />
         )
       case 'bugsweeper':
-        return <Bugsweeper />
+        return <Bugsweeper onOpenRanking={openRanking} />
+      case 'ranking':
+        return <RankingView key={ranking.version} highlight={ranking.highlight} />
     }
   }
 
