@@ -22,6 +22,7 @@ export const en: Texts = {
     chat: 'MayChat',
     terminal: 'Command Prompt',
     bugsweeper: 'Bugsweeper',
+    ranking: 'Bugsweeper ranking',
   },
   duck: {
     name: 'Duck helper',
@@ -171,7 +172,6 @@ export const en: Texts = {
     noRecord: 'No record yet. Be the first!',
     secondsShort: (seconds: number) => `${seconds} s`,
     rankingButton: 'Ranking',
-    rankingTitle: 'Bugsweeper ranking',
     position: '#',
     nickname: 'Nickname',
     time: 'Time',
@@ -180,7 +180,6 @@ export const en: Texts = {
     rankingUnavailable: 'The ranking isn’t available right now.',
     emptyRanking: 'Nobody has saved a time yet.',
     bestPerNickname: 'Each nickname keeps its best time.',
-    backToGame: 'Back to the game',
     newRecordTitle: 'New record!',
     newRecord: (seconds: number) => `You finished in ${seconds} s, the best time so far.`,
     wonIn: (seconds: number) => `You found all 10 bugs in ${seconds} s.`,

@@ -1,14 +1,11 @@
-import { useEffect, useId, useRef } from 'react'
 import type { RankingEntry } from '../../api/bugsweeper.ts'
 import { useTexts } from '../../i18n/useTexts.ts'
 import TrophyIcon from '../Icons/TrophyIcon.tsx'
-import type { RankingState } from './useRanking.ts'
+import { type RankingState, useRanking } from './useRanking.ts'
 import styles from './Bugsweeper.module.css'
 
 type RankingViewProps = {
-  ranking: RankingState
   highlight?: string
-  onBack: () => void
 }
 
 function rowClass(entry: RankingEntry, mine: boolean) {
@@ -53,7 +50,7 @@ function RankingTable({ entries, highlight }: { entries: RankingEntry[]; highlig
   )
 }
 
-function RankingContent({ ranking, highlight }: Omit<RankingViewProps, 'onBack'>) {
+function RankingContent({ ranking, highlight }: RankingViewProps & { ranking: RankingState }) {
   const texts = useTexts().bugsweeper
   if (ranking.status === 'loading') {
     return <p role="status">{texts.loadingRanking}</p>
@@ -67,26 +64,15 @@ function RankingContent({ ranking, highlight }: Omit<RankingViewProps, 'onBack'>
   return <RankingTable entries={ranking.entries} highlight={highlight} />
 }
 
-function RankingView({ ranking, highlight, onBack }: RankingViewProps) {
+function RankingView({ highlight }: RankingViewProps) {
   const texts = useTexts().bugsweeper
-  const titleId = useId()
-  const backRef = useRef<HTMLButtonElement>(null)
-
-  useEffect(() => {
-    backRef.current!.focus()
-  }, [])
+  const { ranking } = useRanking()
 
   return (
-    <section className={styles.rankingView} aria-labelledby={titleId}>
-      <h3 id={titleId} className={styles.rankingTitle}>
-        {texts.rankingTitle}
-      </h3>
+    <div className={styles.rankingView}>
       <RankingContent ranking={ranking} highlight={highlight} />
       <p className={styles.rankingNote}>{texts.bestPerNickname}</p>
-      <button ref={backRef} type="button" className={styles.playAgain} onClick={onBack}>
-        {texts.backToGame}
-      </button>
-    </section>
+    </div>
   )
 }
 

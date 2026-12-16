@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fetchRanking, finishGame, saveScore, startGame } from '../../api/bugsweeper.ts'
 import LanguageProvider from '../../i18n/LanguageProvider.tsx'
@@ -16,11 +16,13 @@ const RANKING = [
   { position: 2, nickname: 'may_dev', seconds: 51 },
 ]
 
+const onOpenRanking = vi.fn()
+
 const cell = (row: number, column: number, state: string) =>
   screen.getByRole('button', { name: `Fila ${row}, columna ${column}: ${state}` })
 
 async function renderGame() {
-  render(<Bugsweeper />)
+  render(<Bugsweeper onOpenRanking={onOpenRanking} />)
   await screen.findByRole('button', { name: 'Ranking' })
   await act(() => Promise.resolve())
 }
@@ -165,7 +167,7 @@ describe('Bugsweeper', () => {
     expect(screen.getByRole('alertdialog', { name: '¡Código limpio!' })).toBeInTheDocument()
   })
 
-  it('saves_the_score_and_shows_the_ranking', async () => {
+  it('saves_the_score_and_opens_the_ranking', async () => {
     vi.mocked(fetchRanking)
       .mockResolvedValueOnce(RANKING)
       .mockResolvedValueOnce([
@@ -178,14 +180,16 @@ describe('Bugsweeper', () => {
     fireEvent.change(nickname, { target: { value: '  may_dev ' } })
     fireEvent.click(screen.getByRole('button', { name: 'Guardar en el ranking' }))
 
-    expect(await screen.findByRole('region', { name: 'Ranking de Buscabugs' })).toBeInTheDocument()
+    await waitFor(() => expect(onOpenRanking).toHaveBeenCalledWith('may_dev'))
     expect(saveScore).toHaveBeenCalledWith('game-1', 'may_dev')
-    expect(await screen.findByRole('rowheader', { name: 'may_dev (tú)' })).toBeInTheDocument()
-    expect(screen.getByRole('img', { name: 'Récord' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Volver al juego' })).toHaveFocus()
+    expect(screen.getByText('Guardado: may_dev, 38 s.')).toBeInTheDocument()
+    expect(await screen.findByText('Récord:', { exact: false })).toHaveTextContent(
+      'Récord: 38 s · may_dev',
+    )
+    expect(screen.queryByRole('textbox', { name: 'Tu mote' })).not.toBeInTheDocument()
   })
 
-  it('shows_the_saved_score_when_coming_back_to_the_board', async () => {
+  it('tells_when_the_nickname_already_had_a_better_time', async () => {
     vi.mocked(saveScore).mockResolvedValue({
       status: 'saved',
       score: { nickname: 'may_dev', seconds: 30, improved: false },
@@ -195,25 +199,12 @@ describe('Bugsweeper', () => {
       target: { value: 'may_dev' },
     })
     fireEvent.click(screen.getByRole('button', { name: 'Guardar en el ranking' }))
-    fireEvent.click(await screen.findByRole('button', { name: 'Volver al juego' }))
 
-    expect(screen.getByText('may_dev ya tenía un tiempo mejor: 30 s.')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Otra partida' })).toHaveFocus()
+    expect(await screen.findByText('may_dev ya tenía un tiempo mejor: 30 s.')).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Ver ranking' }))
 
-    expect(screen.getByRole('region', { name: 'Ranking de Buscabugs' })).toBeInTheDocument()
-  })
-
-  it('confirms_an_improved_score', async () => {
-    await winInOneClick()
-    fireEvent.change(await screen.findByRole('textbox', { name: 'Tu mote' }), {
-      target: { value: 'may_dev' },
-    })
-    fireEvent.click(screen.getByRole('button', { name: 'Guardar en el ranking' }))
-    fireEvent.click(await screen.findByRole('button', { name: 'Volver al juego' }))
-
-    expect(screen.getByText('Guardado: may_dev, 38 s.')).toBeInTheDocument()
+    expect(onOpenRanking).toHaveBeenLastCalledWith('may_dev')
   })
 
   it('rejects_an_invalid_nickname_without_calling_the_api', async () => {
@@ -320,48 +311,12 @@ describe('Bugsweeper', () => {
     expect(screen.queryByText(/Récord/)).not.toBeInTheDocument()
   })
 
-  it('opens_the_ranking_and_comes_back_to_the_game', async () => {
+  it('opens_the_ranking_from_the_toolbar', async () => {
     await renderGame()
 
     fireEvent.click(screen.getByRole('button', { name: 'Ranking' }))
 
-    expect(screen.getByRole('cell', { name: 'Récord' })).toBeInTheDocument()
-    expect(screen.getByRole('rowheader', { name: 'pato_dev' })).toBeInTheDocument()
-    expect(screen.getByRole('cell', { name: '2' })).toBeInTheDocument()
-    expect(screen.getByText('Se guarda el mejor tiempo de cada mote.')).toBeInTheDocument()
-
-    fireEvent.click(screen.getByRole('button', { name: 'Volver al juego' }))
-
-    expect(screen.getByRole('button', { name: 'Ranking' })).toHaveFocus()
-  })
-
-  it('says_when_nobody_has_saved_a_time', async () => {
-    vi.mocked(fetchRanking).mockResolvedValue([])
-    await renderGame()
-
-    fireEvent.click(screen.getByRole('button', { name: 'Ranking' }))
-
-    expect(screen.getByText('Nadie ha guardado su tiempo todavía.')).toBeInTheDocument()
-  })
-
-  it('says_when_the_ranking_is_unavailable', async () => {
-    vi.mocked(fetchRanking).mockRejectedValue(new Error('offline'))
-    await renderGame()
-
-    fireEvent.click(screen.getByRole('button', { name: 'Ranking' }))
-
-    expect(screen.getByRole('alert')).toHaveTextContent(
-      'El ranking no está disponible ahora mismo.',
-    )
-  })
-
-  it('says_while_the_ranking_is_loading', async () => {
-    vi.mocked(fetchRanking).mockReturnValue(new Promise(() => {}))
-    render(<Bugsweeper />)
-
-    fireEvent.click(screen.getByRole('button', { name: 'Ranking' }))
-
-    expect(screen.getByRole('status')).toHaveTextContent('Cargando el ranking...')
+    expect(onOpenRanking).toHaveBeenCalledWith(undefined)
   })
 
   it('plays_in_english', async () => {
@@ -369,7 +324,7 @@ describe('Bugsweeper', () => {
     localStorage.setItem('maylethos:language', 'en')
     render(
       <LanguageProvider>
-        <Bugsweeper />
+        <Bugsweeper onOpenRanking={onOpenRanking} />
       </LanguageProvider>,
     )
     await screen.findByText('Record:', { exact: false })
