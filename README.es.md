@@ -304,7 +304,7 @@ Las partidas del Buscabugs empiezan y terminan en el servidor, que mide el tiemp
 
 * `dev` y `main` están protegidas: todo cambio entra por pull request con la CI en verde.
 * Un pull request por tema, con [Conventional Commits](https://www.conventionalcommits.org) pequeños.
-* Hacer merge en `main` es una release: Render la despliega automáticamente cuando pasa la CI.
+* Hacer merge en `main` es una release: Render la despliega automáticamente cuando pasa la CI, y un workflow le pone la siguiente versión, calculada a partir de los Conventional Commits, y publica sus notas.
 * Dependabot mantiene al día las dependencias, las actions y las imágenes; CodeQL analiza cada pull request.
 * Los fallos de seguridad se notifican en privado, como explica [SECURITY.md](SECURITY.md).
 
