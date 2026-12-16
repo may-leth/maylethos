@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: MaylethOS API
-  version: 0.5.0
+  version: 0.6.0
   description: API behind MaylethOS XP, Mayleth's interactive portfolio.
 servers:
   - url: http://localhost:8080
@@ -15,6 +15,8 @@ tags:
     description: Contact form
   - name: buzz
     description: MayChat buzz that notifies Mayleth
+  - name: bugsweeper
+    description: Bugsweeper games and ranking
 paths:
   /api/me:
     get:
@@ -95,8 +97,99 @@ paths:
           description: Buzz accepted; the notification email is sent asynchronously
         '429':
           $ref: '#/components/responses/TooManyRequests'
+  /api/bugsweeper/games:
+    post:
+      operationId: startBugsweeperGame
+      tags: [bugsweeper]
+      description: >-
+        Starts a game and stores its start time on the server, so the time
+        cannot be faked. A game expires one hour after it starts.
+      responses:
+        '201':
+          description: Game started
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BugsweeperGame'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /api/bugsweeper/games/{gameId}/finish:
+    post:
+      operationId: finishBugsweeperGame
+      tags: [bugsweeper]
+      description: >-
+        Marks a won game as finished. The server computes the time and tells
+        whether it beats the current record. The server cannot check that the
+        game was really won (see the ADR on the Bugsweeper ranking).
+      parameters:
+        - $ref: '#/components/parameters/GameId'
+      responses:
+        '200':
+          description: Game finished
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FinishedBugsweeperGame'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/bugsweeper/games/{gameId}/score:
+    post:
+      operationId: saveBugsweeperScore
+      tags: [bugsweeper]
+      description: >-
+        Saves the time of a finished game under a nickname. Each nickname keeps
+        only its best time, and each game can be saved once.
+      parameters:
+        - $ref: '#/components/parameters/GameId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BugsweeperScoreRequest'
+      responses:
+        '201':
+          description: Score saved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SavedBugsweeperScore'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /api/bugsweeper/scores:
+    get:
+      operationId: getBugsweeperRanking
+      tags: [bugsweeper]
+      description: >-
+        Top 10 nicknames by best time. Ties go to the oldest score. The first
+        entry is the current record.
+      responses:
+        '200':
+          description: Ranking, best first
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 10
+                items:
+                  $ref: '#/components/schemas/BugsweeperRankingEntry'
 components:
   parameters:
+    GameId:
+      name: gameId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
     AcceptLanguage:
       name: Accept-Language
       in: header
@@ -113,6 +206,12 @@ components:
             $ref: '#/components/schemas/Problem'
     BadRequest:
       description: Invalid request data
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Conflict:
+      description: The game is not in the right state (not finished yet, already finished or already saved)
       content:
         application/problem+json:
           schema:
@@ -237,6 +336,62 @@ components:
             Honeypot field, hidden in the form. Real users leave it empty;
             if it has a value, the message is discarded silently and the
             API still answers 202.
+    BugsweeperGame:
+      type: object
+      required: [gameId]
+      properties:
+        gameId:
+          type: string
+          format: uuid
+    FinishedBugsweeperGame:
+      type: object
+      required: [seconds, newRecord]
+      properties:
+        seconds:
+          type: integer
+          minimum: 0
+        newRecord:
+          type: boolean
+          description: True when this time beats the first entry of the ranking
+    BugsweeperScoreRequest:
+      type: object
+      required: [nickname]
+      additionalProperties: false
+      properties:
+        nickname:
+          type: string
+          minLength: 3
+          maxLength: 16
+          pattern: '^[\p{L}\p{N}_-]+( [\p{L}\p{N}_-]+)*$'
+          description: >-
+            Letters (accents and ñ included), digits, single spaces, hyphens and
+            underscores, with no spaces at the start or end. Some words are blocked.
+    SavedBugsweeperScore:
+      type: object
+      required: [nickname, seconds, improved]
+      properties:
+        nickname:
+          type: string
+        seconds:
+          type: integer
+          minimum: 0
+          description: Best time of this nickname after saving
+        improved:
+          type: boolean
+          description: False when the nickname already had a better or equal time
+    BugsweeperRankingEntry:
+      type: object
+      required: [position, nickname, seconds]
+      properties:
+        position:
+          type: integer
+          minimum: 1
+          maximum: 10
+        nickname:
+          type: string
+        seconds:
+          type: integer
+          minimum: 0
     Problem:
       type: object
       description: Error details following RFC 9457

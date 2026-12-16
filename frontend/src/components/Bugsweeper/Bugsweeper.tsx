@@ -1,9 +1,14 @@
-import { type CSSProperties, type MouseEvent, useEffect, useId, useRef, useState } from 'react'
+import { type CSSProperties, type MouseEvent, useEffect, useState } from 'react'
+import type { SavedScore } from '../../api/bugsweeper.ts'
 import { bugsLeft, type Cell, isOver, newGame, reveal, toggleFlag } from '../../games/bugsweeper.ts'
 import type { Texts } from '../../i18n/es.ts'
 import { useTexts } from '../../i18n/useTexts.ts'
 import BugIcon from '../Icons/BugIcon.tsx'
 import Face from './Face.tsx'
+import RecordLine from './RecordLine.tsx'
+import ResultDialog from './ResultDialog.tsx'
+import { useRankedGame } from './useRankedGame.ts'
+import { useRanking } from './useRanking.ts'
 import styles from './Bugsweeper.module.css'
 
 type BugsweeperTexts = Texts['bugsweeper']
@@ -49,14 +54,18 @@ function contentOf(cell: Cell) {
   return cell.neighbours === 0 ? '' : cell.neighbours
 }
 
-function Bugsweeper() {
+type BugsweeperProps = {
+  onOpenRanking: (highlight?: string) => void
+}
+
+function Bugsweeper({ onOpenRanking }: BugsweeperProps) {
   const texts = useTexts().bugsweeper
-  const dialogTitleId = useId()
-  const dialogMessageId = useId()
-  const playAgainRef = useRef<HTMLButtonElement>(null)
   const [game, setGame] = useState(newGame)
   const [seconds, setSeconds] = useState(0)
   const [flagMode, setFlagMode] = useState(false)
+  const [saved, setSaved] = useState<SavedScore>()
+  const { ranking, reload } = useRanking()
+  const ranked = useRankedGame()
   const over = isOver(game)
   const skill = game.hit === undefined ? undefined : texts.skills[game.hit % texts.skills.length]
 
@@ -71,19 +80,22 @@ function Bugsweeper() {
     return () => clearInterval(intervalId)
   }, [game.status])
 
-  useEffect(() => {
-    if (over) {
-      playAgainRef.current!.focus()
-    }
-  }, [over])
-
   function restart() {
     setGame(newGame())
     setSeconds(0)
+    setSaved(undefined)
+    ranked.reset()
   }
 
   function press(index: number) {
-    setGame((current) => (flagMode ? toggleFlag(current, index) : reveal(current, index)))
+    const next = flagMode ? toggleFlag(game, index) : reveal(game, index)
+    if (game.status === 'ready' && next.status !== 'ready') {
+      ranked.start()
+    }
+    if (next.status === 'won') {
+      void ranked.finish()
+    }
+    setGame(next)
   }
 
   function flag(event: MouseEvent, index: number) {
@@ -91,8 +103,24 @@ function Bugsweeper() {
     setGame((current) => toggleFlag(current, index))
   }
 
+  function showSaved(score: SavedScore) {
+    setSaved(score)
+    void reload()
+    onOpenRanking(score.nickname)
+  }
+
   return (
     <div className={styles.game}>
+      <div className={styles.toolbar}>
+        <RecordLine ranking={ranking} />
+        <button
+          type="button"
+          className={styles.rankingButton}
+          onClick={() => onOpenRanking(saved?.nickname)}
+        >
+          {texts.rankingButton}
+        </button>
+      </div>
       <div className={styles.frame}>
         <div className={styles.panel}>
           <span
@@ -139,35 +167,15 @@ function Bugsweeper() {
             ))}
           </div>
           {over && (
-            <div
-              className={styles.dialog}
-              role="alertdialog"
-              aria-labelledby={dialogTitleId}
-              aria-describedby={dialogMessageId}
-            >
-              <h3 id={dialogTitleId} className={styles.dialogTitle}>
-                {skill ? texts.lostTitle : texts.wonTitle}
-              </h3>
-              <div className={styles.dialogBody}>
-                <p id={dialogMessageId}>
-                  {skill ? (
-                    <>
-                      {texts.hit} <strong>{skill.name}</strong>. {skill.fact}
-                    </>
-                  ) : (
-                    texts.won
-                  )}
-                </p>
-                <button
-                  ref={playAgainRef}
-                  type="button"
-                  className={styles.playAgain}
-                  onClick={restart}
-                >
-                  {texts.playAgain}
-                </button>
-              </div>
-            </div>
+            <ResultDialog
+              skill={skill}
+              finished={ranked.finished}
+              saved={saved}
+              onSave={ranked.save}
+              onSaved={showSaved}
+              onShowRanking={() => onOpenRanking(saved?.nickname)}
+              onPlayAgain={restart}
+            />
           )}
         </div>
       </div>

@@ -68,6 +68,8 @@ Elegí Windows XP por dos motivos. Me inspiraron otros portfolios con estética 
 
 Detrás del escritorio hay un backend real, construido como lo construiría en un trabajo: contract-first, modular, probado contra bases de datos reales, desplegado con entrega continua y diseñado pensando en la privacidad.
 
+También quería que este portfolio fuera parte de mi aprendizaje y no solo un escaparate. Cada ventana es una excusa para probar algo nuevo, y me lo he pasado genial añadiéndole cosas.
+
 Este repositorio es un monorepo:
 
 | Carpeta | Contenido |
@@ -155,6 +157,10 @@ flowchart LR
 | `GET` | `/api/projects` | Proyectos, en el orden que he elegido | `200` |
 | `GET` | `/api/projects/{slug}` | Detalle del proyecto, decisiones y vídeos | `200` · `404` |
 | `POST` | `/api/contact` | Me envía un mensaje | `202` · `400` · `429` con `Retry-After` |
+| `POST` | `/api/bugsweeper/games` | Empieza una partida del Buscabugs | `201` · `429` |
+| `POST` | `/api/bugsweeper/games/{gameId}/finish` | Termina una partida ganada; el servidor mide el tiempo | `200` · `404` · `409` |
+| `POST` | `/api/bugsweeper/games/{gameId}/score` | Guarda el tiempo con un mote | `201` · `400` · `404` · `409` · `429` |
+| `GET` | `/api/bugsweeper/scores` | Ranking top 10 | `200` |
 
 Todos los errores usan `application/problem+json` ([RFC 9457](https://www.rfc-editor.org/rfc/rfc9457)):
 
@@ -271,6 +277,9 @@ La API gratuita se duerme, así que el escritorio empieza con una pantalla de ar
 
 ### Un escritorio accesible
 Los iconos y los controles son botones de verdad; al abrir una ventana el foco pasa a ella y al cerrarla vuelve a quien la abrió; Escape cierra las ventanas, y los errores se anuncian a los lectores de pantalla. En el móvil, las ventanas ocupan toda la pantalla, con una flecha para volver y zonas táctiles de 44 px.
+
+### Un ranking en el que el tiempo lo mide el servidor
+Las partidas del Buscabugs empiezan y terminan en el servidor, que mide el tiempo, y cada partida se puede guardar una sola vez. Cada mote conserva solo su mejor tiempo gracias a un único upsert de PostgreSQL. El límite conocido, que no se puede verificar que la partida se ganó de verdad, está explicado en el [ADR 0001](docs/adr/0001-bugsweeper-ranking.md) (en inglés).
 
 ## Cómo trabajo
 
