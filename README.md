@@ -304,7 +304,7 @@ Bugsweeper games start and finish on the server, which measures the time, and ea
 
 * `dev` and `main` are protected: every change goes through a pull request with green CI.
 * One pull request per topic, with small [Conventional Commits](https://www.conventionalcommits.org).
-* Merging into `main` is a release: Render deploys it automatically once CI passes.
+* Merging into `main` is a release: Render deploys it automatically once CI passes, and a workflow tags it with the next version, worked out from the Conventional Commits, and publishes its release notes.
 * Dependabot keeps dependencies, actions and images up to date; CodeQL scans every pull request.
 * Security issues are reported privately, as explained in [SECURITY.md](SECURITY.md).
 
