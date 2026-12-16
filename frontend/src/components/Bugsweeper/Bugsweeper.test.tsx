@@ -339,4 +339,50 @@ describe('Bugsweeper', () => {
       'Record: 42 s · pato_dev',
     )
   })
+
+  it('celebrates_and_saves_a_record_in_english', async () => {
+    await winInEnglish()
+
+    expect(await screen.findByRole('alertdialog', { name: 'New record!' })).toHaveTextContent(
+      'You finished in 38 s, the best time so far.',
+    )
+
+    await saveInEnglish('may_dev')
+
+    expect(await screen.findByText('Saved: may_dev, 38 s.')).toBeInTheDocument()
+  })
+
+  it('explains_a_slower_time_in_english', async () => {
+    vi.mocked(finishGame).mockResolvedValue({ seconds: 50, newRecord: false })
+    vi.mocked(saveScore).mockResolvedValue({
+      status: 'saved',
+      score: { nickname: 'may_dev', seconds: 30, improved: false },
+    })
+    await winInEnglish()
+
+    expect(await screen.findByText('You found all 10 bugs in 50 s.')).toBeInTheDocument()
+
+    await saveInEnglish('may_dev')
+
+    expect(await screen.findByText('may_dev already had a better time: 30 s.')).toBeInTheDocument()
+  })
 })
+
+async function winInEnglish() {
+  vi.spyOn(Math, 'random').mockReturnValue(0)
+  localStorage.setItem('maylethos:language', 'en')
+  render(
+    <LanguageProvider>
+      <Bugsweeper onOpenRanking={onOpenRanking} />
+    </LanguageProvider>,
+  )
+  await screen.findByText('Record:', { exact: false })
+  fireEvent.click(screen.getByRole('button', { name: 'Row 9, column 9: hidden' }))
+}
+
+async function saveInEnglish(nickname: string) {
+  fireEvent.change(await screen.findByRole('textbox', { name: 'Your nickname' }), {
+    target: { value: nickname },
+  })
+  fireEvent.click(screen.getByRole('button', { name: 'Save to the ranking' }))
+}
