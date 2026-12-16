@@ -119,13 +119,24 @@ describe('MayChat', () => {
     expect(screen.getByText(/es verboso/)).toBeInTheDocument()
   })
 
-  it('explains_how_to_find_the_secret', () => {
+  it('tells_how_she_works_in_a_team', () => {
     render(<MayChat onOpenContact={vi.fn()} />)
+    fireEvent.click(contact(/reclutador/))
+
+    fireEvent.click(reply('¿Cómo trabajas en equipo?'))
+
+    expect(screen.getByText(/cada persona elige dónde ayudar/)).toBeInTheDocument()
+  })
+
+  it('keeps_the_dev_questions_short', () => {
+    render(<MayChat onOpenContact={vi.fn()} />)
+
     fireEvent.click(contact(/Soy dev/))
 
-    fireEvent.click(reply('¿Algún secreto?'))
-
-    expect(screen.getByText(/abre el Símbolo del sistema del escritorio/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: '¿Algún secreto?' })).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: '¿Qué te gusta del backend?' }),
+    ).not.toBeInTheDocument()
   })
 
   it('lets_the_duck_answer_its_own_questions', () => {

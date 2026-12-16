@@ -40,7 +40,7 @@
 
 **Abre el escritorio: [maylethos.onrender.com](https://maylethos.onrender.com)**
 
-La pantalla de arranque te acompaña mientras despierta la API. Después, abre *Proyectos* para ver mis proyectos o *Contacta conmigo* para enviarme un mensaje que llega de verdad a mi correo. También funciona en el móvil.
+La pantalla de arranque te acompaña mientras despierta la API. Después, abre *Proyectos* para ver mis proyectos o *Contacta conmigo* para enviarme un mensaje que llega de verdad a mi correo. En *MayChat* puedes conocerme mejor o mandarme un zumbido que me llega al correo, el *Símbolo del sistema* esconde algunos comandos y el *Buscabugs* es un buscaminas con ranking público. El escritorio habla español e inglés (se cambia junto al reloj) y también funciona en el móvil.
 
 La API también es pública:
 
@@ -49,6 +49,7 @@ La API también es pública:
 | [`/api/me`](https://maylethos-api.onrender.com/api/me) | Mi perfil |
 | [`/api/projects`](https://maylethos-api.onrender.com/api/projects) | Los proyectos de mi portfolio |
 | [`/api/projects/document-heartbeat`](https://maylethos-api.onrender.com/api/projects/document-heartbeat) | Un proyecto en detalle |
+| [`/api/bugsweeper/scores`](https://maylethos-api.onrender.com/api/bugsweeper/scores) | El top 10 del Buscabugs |
 
 > **Puede estar dormida.** La API corre en una instancia gratuita que se duerme tras 15 minutos sin tráfico. La primera petición la despierta y tarda alrededor de un minuto; las siguientes son inmediatas.
 
@@ -62,7 +63,7 @@ Toda la API está descrita en el contrato OpenAPI: [`api/openapi.yaml`](api/open
 
 ## Sobre el proyecto
 
-La mayoría de los portfolios son una página estática que se olvida en cinco minutos. MaylethOS XP es un escritorio retro inspirado en Windows XP y Messenger: los proyectos se abren en ventanas, un reproductor muestra mis vídeos y un cliente de correo me envía un mensaje.
+La mayoría de los portfolios son una página estática que se olvida en cinco minutos. MaylethOS XP es un escritorio retro inspirado en Windows XP y Messenger: los proyectos se abren en ventanas, un chat al estilo Messenger te cuenta cosas de mí y un cliente de correo me envía un mensaje.
 
 Elegí Windows XP por dos motivos. Me inspiraron otros portfolios con estética de Windows 98, pero sobre todo fue con XP, de pequeña, cuando descubrí que me encantaban los ordenadores. Este escritorio es un homenaje a ese momento.
 
@@ -90,6 +91,8 @@ flowchart LR
         Profile["profile"]
         Projects["projects"]
         Contact["contact"]
+        Buzz["buzz"]
+        Bugsweeper["bugsweeper"]
         Listener["listener de email"]
         Shared["shared"]
     end
@@ -102,13 +105,19 @@ flowchart LR
     Client -- "GET /api/me" --> Profile
     Client -- "GET /api/projects" --> Projects
     Client -- "POST /api/contact" --> Contact
+    Client -- "POST /api/buzz" --> Buzz
+    Client -- "/api/bugsweeper" --> Bugsweeper
     Profile --> Config
     Projects --> PG
     Contact -- "límite de envíos" --> Redis
     Contact -- "mensaje + evento" --> PG
     Contact -. "tras el commit" .-> Listener
+    Buzz -- "límite de envíos" --> Redis
+    Buzz -. "evento" .-> Listener
+    Bugsweeper -- "partidas + límite" --> Redis
+    Bugsweeper -- "mejores tiempos" --> PG
     Listener --> SMTP
-    Profile & Projects & Contact --> Shared
+    Profile & Projects & Contact & Buzz & Bugsweeper --> Shared
 ```
 
 | Módulo | Responsabilidad |
@@ -116,7 +125,9 @@ flowchart LR
 | `profile` | Perfil a partir de configuración validada |
 | `projects` | Proyectos, decisiones y vídeos desde PostgreSQL |
 | `contact` | Formulario de contacto: antispam, límite de envíos, guardado, email y borrado |
-| `shared` | Resolución del idioma y textos bilingües |
+| `buzz` | Zumbido de MayChat: límites de envío y un email sin datos de quien lo manda |
+| `bugsweeper` | Partidas del Buscabugs cronometradas por el servidor, motes y ranking |
+| `shared` | Resolución del idioma, textos bilingües y el limitador de Redis |
 
 El escritorio es una aplicación React de una sola página. Cada ventana es un componente, las llamadas a la API están en `src/api` y en el navegador no hay ningún secreto: la única configuración es la URL pública de la API.
 
@@ -157,6 +168,7 @@ flowchart LR
 | `GET` | `/api/projects` | Proyectos, en el orden que he elegido | `200` |
 | `GET` | `/api/projects/{slug}` | Detalle del proyecto, decisiones y vídeos | `200` · `404` |
 | `POST` | `/api/contact` | Me envía un mensaje | `202` · `400` · `429` con `Retry-After` |
+| `POST` | `/api/buzz` | Me envía un zumbido de MayChat | `202` · `429` con `Retry-After` |
 | `POST` | `/api/bugsweeper/games` | Empieza una partida del Buscabugs | `201` · `429` |
 | `POST` | `/api/bugsweeper/games/{gameId}/finish` | Termina una partida ganada; el servidor mide el tiempo | `200` · `404` · `409` |
 | `POST` | `/api/bugsweeper/games/{gameId}/score` | Guarda el tiempo con un mote | `201` · `400` · `404` · `409` · `429` |
@@ -209,6 +221,13 @@ El escritorio se abre en `http://localhost:5173` y llama a la API local en `http
 
 ```
 VITE_API_URL=http://localhost:8081
+```
+
+O, en PowerShell, sin crear el archivo (cada uno en su terminal):
+
+```powershell
+$env:PORT="8081"; ./mvnw spring-boot:run
+$env:VITE_API_URL="http://localhost:8081"; npm run dev
 ```
 
 Para pasar las mismas comprobaciones que la CI:
@@ -295,9 +314,9 @@ Las partidas del Buscabugs empiezan y terminan en el servidor, que mide el tiemp
 - [x] Despliegue con entrega continua
 - [x] Optimización del arranque
 - [x] Escritorio de MaylethOS XP: pantalla de arranque, barra de tareas, ventana de proyectos y cliente de correo
-- [ ] Terminal, MayChat, MayPlayer y Buscabugs
-- [ ] Cambio de idioma español e inglés en el escritorio
-- [ ] Vídeos de los proyectos en español e inglés, con subtítulos y transcripciones
+- [x] Terminal, MayChat y Buscabugs con ranking público
+- [x] Cambio de idioma español e inglés en el escritorio
+- [ ] MayPlayer con los vídeos de los proyectos en español e inglés, con subtítulos y transcripciones
 - [ ] Documentación interactiva de la API
 
 ## Autora

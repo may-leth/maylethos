@@ -40,7 +40,7 @@
 
 **Open the desktop: [maylethos.onrender.com](https://maylethos.onrender.com)**
 
-The boot screen keeps you company while the API wakes up. Then open *Proyectos* to browse my projects or *Contacta conmigo* to send me a message that really reaches my inbox. It also works on phones.
+The boot screen keeps you company while the API wakes up. Then open *Proyectos* to browse my projects or *Contacta conmigo* to send me a message that really reaches my inbox. In *MayChat* you can get to know me better or send me a buzz that lands in my email, the *Símbolo del sistema* hides a few commands, and *Buscabugs* is a minesweeper with a public ranking. The desktop speaks Spanish and English (switch it next to the clock) and also works on phones.
 
 The API is public too:
 
@@ -49,6 +49,7 @@ The API is public too:
 | [`/api/me`](https://maylethos-api.onrender.com/api/me) | My profile |
 | [`/api/projects`](https://maylethos-api.onrender.com/api/projects) | My portfolio projects |
 | [`/api/projects/document-heartbeat`](https://maylethos-api.onrender.com/api/projects/document-heartbeat) | One project in detail |
+| [`/api/bugsweeper/scores`](https://maylethos-api.onrender.com/api/bugsweeper/scores) | The Bugsweeper top 10 |
 
 > **It may be asleep.** The API runs on a free instance that sleeps after 15 minutes without traffic. The first request wakes it up and takes about a minute; the next ones are immediate.
 
@@ -62,7 +63,7 @@ The whole API is described in the OpenAPI contract: [`api/openapi.yaml`](api/ope
 
 ## About the project
 
-Most portfolios are a static page you forget in five minutes. MaylethOS XP is a retro desktop inspired by Windows XP and Messenger: projects open in windows, a media player plays my videos and a mail client sends me a message.
+Most portfolios are a static page you forget in five minutes. MaylethOS XP is a retro desktop inspired by Windows XP and Messenger: projects open in windows, a Messenger-style chat tells you about me and a mail client sends me a message.
 
 I chose Windows XP for two reasons. Other portfolios styled after Windows 98 inspired me, but above all, XP is where I fell in love with computers as a kid. This desktop is a tribute to that.
 
@@ -90,6 +91,8 @@ flowchart LR
         Profile["profile"]
         Projects["projects"]
         Contact["contact"]
+        Buzz["buzz"]
+        Bugsweeper["bugsweeper"]
         Listener["email listener"]
         Shared["shared"]
     end
@@ -102,13 +105,19 @@ flowchart LR
     Client -- "GET /api/me" --> Profile
     Client -- "GET /api/projects" --> Projects
     Client -- "POST /api/contact" --> Contact
+    Client -- "POST /api/buzz" --> Buzz
+    Client -- "/api/bugsweeper" --> Bugsweeper
     Profile --> Config
     Projects --> PG
     Contact -- "rate limit" --> Redis
     Contact -- "message + event" --> PG
     Contact -. "after commit" .-> Listener
+    Buzz -- "rate limit" --> Redis
+    Buzz -. "event" .-> Listener
+    Bugsweeper -- "games + rate limit" --> Redis
+    Bugsweeper -- "best scores" --> PG
     Listener --> SMTP
-    Profile & Projects & Contact --> Shared
+    Profile & Projects & Contact & Buzz & Bugsweeper --> Shared
 ```
 
 | Module | Responsibility |
@@ -116,7 +125,9 @@ flowchart LR
 | `profile` | Profile from validated configuration |
 | `projects` | Projects, decisions and videos from PostgreSQL |
 | `contact` | Contact form: anti-spam, rate limit, storage, email and retention |
-| `shared` | Language resolution and bilingual text |
+| `buzz` | MayChat buzz: rate limits and an email with no data about the sender |
+| `bugsweeper` | Bugsweeper games timed by the server, nicknames and ranking |
+| `shared` | Language resolution, bilingual text and the Redis rate limiter |
 
 The desktop is a React single-page app. Each window is a component, the API calls live in `src/api`, and nothing in the browser holds secrets: the only configuration is the public API URL.
 
@@ -157,6 +168,7 @@ flowchart LR
 | `GET` | `/api/projects` | Projects, in my chosen order | `200` |
 | `GET` | `/api/projects/{slug}` | Project details, decisions and videos | `200` · `404` |
 | `POST` | `/api/contact` | Sends me a message | `202` · `400` · `429` with `Retry-After` |
+| `POST` | `/api/buzz` | Sends me a MayChat buzz | `202` · `429` with `Retry-After` |
 | `POST` | `/api/bugsweeper/games` | Starts a Bugsweeper game | `201` · `429` |
 | `POST` | `/api/bugsweeper/games/{gameId}/finish` | Finishes a won game; the server measures the time | `200` · `404` · `409` |
 | `POST` | `/api/bugsweeper/games/{gameId}/score` | Saves the time under a nickname | `201` · `400` · `404` · `409` · `429` |
@@ -209,6 +221,13 @@ The desktop opens at `http://localhost:5173` and calls the local API at `http://
 
 ```
 VITE_API_URL=http://localhost:8081
+```
+
+Or, in PowerShell, without creating the file (one terminal each):
+
+```powershell
+$env:PORT="8081"; ./mvnw spring-boot:run
+$env:VITE_API_URL="http://localhost:8081"; npm run dev
 ```
 
 Run the checks the CI runs:
@@ -295,9 +314,9 @@ Bugsweeper games start and finish on the server, which measures the time, and ea
 - [x] Deployment with continuous delivery
 - [x] Startup optimisation
 - [x] MaylethOS XP desktop: boot screen, taskbar, projects window and mail client
-- [ ] Terminal, MayChat, MayPlayer and Buscabugs
-- [ ] Spanish and English switch in the desktop
-- [ ] Project videos in Spanish and English, with subtitles and transcripts
+- [x] Terminal, MayChat and Buscabugs with a public ranking
+- [x] Spanish and English switch in the desktop
+- [ ] MayPlayer with project videos in Spanish and English, with subtitles and transcripts
 - [ ] Interactive API documentation
 
 ## Author
