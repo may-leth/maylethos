@@ -159,7 +159,7 @@ const ES: ChatContent = {
           label: '¿Cómo trabajas en equipo?',
           question: '¿cómo trabajas en equipo?',
           answer: says(
-            'me encanta trabajar en equipo. Soy de escuchar mucho y de interesarme por la otra persona, no solo por su código. La psicología no se va nunca jajaja',
+            'en el VLCTechFest no hay tareas asignadas: cada persona elige dónde ayudar. Yo, por ejemplo, estoy con la web y el año pasado grabé las charlas que luego subimos a YouTube. Soy mucho de escuchar y me encanta conversar y conocer gente, así que aprendo muchísimo de quienes tienen más experiencia ✨',
             'smile',
           ),
         },
@@ -187,13 +187,6 @@ const ES: ChatContent = {
       },
       replies: [
         {
-          label: '¿Qué te gusta del backend?',
-          question: '¿qué te gusta del backend?',
-          answer: says(
-            'que todo tiene un orden y una lógica precisa. Entender internet por dentro y ver cómo algo que empezó siendo una línea acaba siendo mil xd',
-          ),
-        },
-        {
           label: '¿Cómo está hecho esto?',
           question: '¿cómo está hecho esto?',
           answer: says(
@@ -214,14 +207,6 @@ const ES: ChatContent = {
           answer: says(
             'en GitHub: may-leth/maylethos. Todo público, hasta los commits de madrugada',
             'wink',
-          ),
-        },
-        {
-          label: '¿Algún secreto?',
-          question: '¿algún secreto?',
-          answer: says(
-            'abre el Símbolo del sistema del escritorio y escribe dir /a. No digas que te lo he dicho',
-            'duck',
           ),
         },
         ES_LETS_TALK,
@@ -365,7 +350,7 @@ const EN: ChatContent = {
           label: 'How do you work in a team?',
           question: 'how do you work in a team?',
           answer: says(
-            'I love working in a team. I’m a great listener and I care about the person, not just their code. You can take the girl out of psychology… haha',
+            'at VLCTechFest nobody assigns tasks: everyone chooses where to help. I, for example, work on the website, and last year I recorded the talks that we later uploaded to YouTube. I’m a good listener and I love chatting and getting to know people, so I learn a lot from those with more experience ✨',
             'smile',
           ),
         },
@@ -393,13 +378,6 @@ const EN: ChatContent = {
       },
       replies: [
         {
-          label: 'What do you like about backend?',
-          question: 'what do you like about backend?',
-          answer: says(
-            'that everything has an order and a precise logic. Understanding the internet from the inside, and watching something that started as one line end up as a thousand lol',
-          ),
-        },
-        {
           label: 'How was this built?',
           question: 'how was this built?',
           answer: says(
@@ -420,14 +398,6 @@ const EN: ChatContent = {
           answer: says(
             'on GitHub: may-leth/maylethos. All public, even the 3 a.m. commits',
             'wink',
-          ),
-        },
-        {
-          label: 'Any secrets?',
-          question: 'any secrets?',
-          answer: says(
-            'open the Command Prompt on the desktop and type dir /a. You didn’t hear it from me',
-            'duck',
           ),
         },
         EN_LETS_TALK,
